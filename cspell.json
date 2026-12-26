@@ -1,0 +1,63 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "dictionaries": [
+    "en_US",
+    "softwareTerms",
+    "companies",
+    "node",
+    "npm",
+    "typescript",
+    "fullstack",
+    "web-services",
+    "cryptography"
+  ],
+  "ignoreRegExpList": [
+    "/```[\\s\\S]*?```/g",
+    "/`[^`\\n]*`/g",
+    "/https?:\\/\\/\\S+/g",
+    "/\\(\\/[^)\\s]*\\)/g"
+  ],
+  "ignorePaths": [
+    "node_modules",
+    ".next"
+  ],
+  "words": [
+    "anonymization",
+    "ADFS",
+    "ASVS",
+    "Authward",
+    "authward",
+    "CCPA",
+    "cooldowns",
+    "DPAPI",
+    "Elysia",
+    "Firestore",
+    "HSTS",
+    "Kakao",
+    "Kysely",
+    "llms",
+    "noeviction",
+    "parameterized",
+    "Passwordless",
+    "pooler",
+    "Prerendered",
+    "Qwik",
+    "refetched",
+    "refetches",
+    "reseal",
+    "SCIM",
+    "Sendgrid",
+    "SIEM",
+    "SIEMs",
+    "TOTP",
+    "Turso",
+    "unban",
+    "Upstash",
+    "Valkey",
+    "Vianet",
+    "Vonage",
+    "Webauthn",
+    "ZITADEL"
+  ]
+}

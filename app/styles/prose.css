@@ -1,0 +1,33 @@
+@layer components {
+/* Long-form docs typography. */
+.prose-doc h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+.prose-doc h3 { font-size: 1.05rem; font-weight: 600; margin-top: 1.75rem; margin-bottom: 0.5rem; }
+.prose-doc p { color: color-mix(in oklab, var(--fg) 82%, transparent); line-height: 1.75; margin-bottom: 1rem; }
+.prose-doc ul { list-style: disc; padding-inline-start: 1.25rem; margin-bottom: 1rem; color: color-mix(in oklab, var(--fg) 82%, transparent); }
+.prose-doc ol { list-style: decimal; padding-inline-start: 1.25rem; margin-bottom: 1rem; }
+.prose-doc li { margin: 0.35rem 0; line-height: 1.7; }
+.prose-doc a:not([class]) { color: var(--fg); font-weight: 500; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 150ms; }
+.prose-doc a:not([class]):hover { border-bottom-color: var(--subtle); }
+.prose-doc a:not([class]):focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
+.prose-doc strong { font-weight: 600; color: var(--fg); }
+.prose-doc :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+}
+.prose-doc table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+.prose-doc th { text-align: left; font-weight: 500; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); }
+.prose-doc td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; color: color-mix(in oklab, var(--fg) 82%, transparent); }
+.prose-doc .heading-anchor { opacity: 0; margin-inline-start: 0.4rem; color: var(--subtle); text-decoration: none; }
+.prose-doc h2:hover .heading-anchor,
+.prose-doc h3:hover .heading-anchor { opacity: 1; }
+}

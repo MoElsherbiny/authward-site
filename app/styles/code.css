@@ -1,0 +1,21 @@
+@layer components {
+/* Shiki renders both themes; the class on <html> picks one. */
+.code-html pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  background: transparent !important;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6rem;
+}
+.code-html code { counter-reset: line; }
+.code-html .shiki,
+.code-html .shiki span {
+  color: var(--shiki-light);
+}
+.dark .code-html .shiki,
+.dark .code-html .shiki span {
+  color: var(--shiki-dark);
+}
+}

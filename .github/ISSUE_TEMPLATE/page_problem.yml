@@ -1,0 +1,18 @@
+name: Problem with a page
+description: Something on the website is wrong, unclear or broken
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Address of the page
+      placeholder: https://authward.buildwithsherbo.com/docs/installation
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: What did you expect? For a display problem, name your browser and add a picture.
+    validations:
+      required: true

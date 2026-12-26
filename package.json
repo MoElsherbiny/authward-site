@@ -1,0 +1,42 @@
+{
+  "name": "authward-site",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/csp-hashes.mjs",
+    "start": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run build && wrangler deploy",
+    "reference:sync": "node scripts/sync-reference.mjs",
+    "gallery:sync": "node scripts/sync-gallery.mjs",
+    "playground:sync": "node scripts/build-playground.mjs",
+    "check:lines": "node scripts/check-lines.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:spelling": "cspell --no-progress out/llms-full.txt",
+    "postbuild": "node scripts/check-links.mjs && node scripts/check-snippets.mjs && cspell --no-progress --no-summary out/llms-full.txt",
+    "check:samples": "node scripts/check-snippets.mjs"
+  },
+  "dependencies": {
+    "geist": "^1.10.0",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "next-themes": "^0.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shiki": "^4.6.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "cspell": "10.7.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
+  }
+}

@@ -1,0 +1,53 @@
+import type { DocPage } from "../types";
+
+export const troubleshootingPage: DocPage = {
+  slug: "troubleshooting",
+  title: "Troubleshooting",
+  description: "Common runtime, cookie, CSRF, OAuth, database and framework issues and how to fix them.",
+  blocks: [
+    { type: "p", text: "Start with two fast checks whenever something misbehaves: run `npx @authward/cli doctor` to spot configuration and schema issues, and look up the error's `code` in [Errors](/docs/reference/errors). Visiting `/api/auth/ok` and getting `{\"ok\":true}` confirms your route handler is mounted." },
+    { type: "h2", text: "403 INVALID_ORIGIN on POST, PUT, PATCH or DELETE" },
+    { type: "p", text: "Authward blocks state-changing requests whose `Origin` (or `Referer`) does not match `baseURL` or `trustedOrigins`. Requests with cookies and neither header are blocked unless `Sec-Fetch-Site` is `same-origin` or `none`, and `Origin: null` is always refused." },
+    {
+      type: "list",
+      items: [
+        "Set `baseURL` (or `AUTH_URL`) to your exact public HTTPS origin in production, especially behind a TLS-terminating proxy.",
+        "Leave `baseURL` unset during local development so any localhost port is accepted.",
+        "If your frontend runs on a different origin (such as Vite on `:5173` calling an API on `:3000`), add it to `trustedOrigins`.",
+        "Never enable `advanced.disableCSRFCheck` in production.",
+      ],
+    },
+    { type: "h2", text: "__Host- cookies not saved on local HTTP" },
+    { type: "p", text: "Sign-in returns `200`, but the next request is signed out. Cookies with the `__Host-` prefix are `Secure` and browsers reject them on plain `http://` (especially LAN IPs like `http://192.168.1.20`). Check for a leftover `https://` `AUTH_URL` in your local `.env` file and leave `baseURL` unset (or set to `http://localhost:...`) in development." },
+    { type: "h2", text: "No client IP is known in the logs" },
+    { type: "p", text: "Authward never blindly trusts `X-Forwarded-For` because clients can forge it. Without `advanced.ipAddressHeaders` (or a public socket address from a Node adapter), everyone shares one looser rate limit on sensitive paths. Set `advanced.ipAddressHeaders` using `CLIENT_IP_HEADERS` from `@authward/core`, or `[\"x-real-ip\"]` behind Nginx/Caddy, or `[\"x-forwarded-for\"]` with `trustedProxies`. See [Deployment and proxies](/docs/guides/deployment-and-proxies)." },
+    { type: "h2", text: "Rate limits or lockouts reset on serverless hosts" },
+    { type: "p", text: "Without `secondaryStorage`, rate-limit counters live in process memory and reset on cold starts or across instances. Set `rateLimit: { storage: \"database\" }` or connect [Redis](/docs/guides/shared-storage) or a [Cloudflare Durable Object](/docs/integrations/cloudflare-workers)." },
+    { type: "h2", text: "Missing table or column after adding a plugin" },
+    { type: "p", text: "Plugins such as `twoFactor`, `organization`, `auditLog`, `apiKey`, `jwt`, `passkey` and `saml` add tables or columns. Regenerate and apply your schema whenever you add or upgrade a plugin:" },
+    { type: "code", lang: "bash", code: "npx @authward/cli generate   # Drizzle, Prisma or SQL (then run your migration tool)\nnpx @authward/cli migrate    # Kysely (applies missing tables and columns directly)" },
+    { type: "h2", text: "Cross-origin requests failing (CORS)" },
+    { type: "p", text: "Authward sends CORS headers only on cookie-free protocol endpoints (`/jwks`, `/oauth2/token`, `/device/token` and OIDC discovery/token routes). Configure CORS middleware in your framework with your exact frontend origin (never `*` with credentials) and `credentials: true`, and add that origin to `trustedOrigins`. If using `session.bearer: true`, also expose `set-auth-token`. For two separate registrable domains, see [Apps on another site](/docs/concepts/cookies#apps-on-another-site)." },
+    { type: "h2", text: "OAuth redirect_uri_mismatch" },
+    { type: "p", text: "The callback URL registered at your OAuth provider must match `<baseURL><basePath>/callback/<providerId>` verbatim — including scheme, port and `www`. Behind a reverse proxy without `baseURL`, Authward may emit `http://`. Set `AUTH_URL` in production, and configure [`oauthProxy`](/docs/concepts/social-sign-in#preview-deployments) for preview deployments with dynamic hostnames." },
+    { type: "h2", text: "ACCOUNT_NOT_LINKED on social sign-in" },
+    { type: "p", text: "An account with that email already exists and the provider is not in `accountLinking.trustedProviders` (or did not assert that the email is verified). Either add providers whose email verification you trust to `accountLinking: { trustedProviders: [\"google\", \"github\"] }`, or ask the user to sign in with their original method first and call `authClient.linkSocial(...)`. See [Linking accounts](/docs/concepts/social-sign-in#linking-accounts)." },
+    { type: "h2", text: "Revoked session still works briefly (cookieCache)" },
+    { type: "p", text: "When `session.cookieCache.enabled` is on, plain `getSession` reads skip the database for up to `maxAge` seconds (default 300). Endpoints built on `requireSession` always check the database. Pass `?disableCookieCache=true` (or `query: { disableCookieCache: true }`) on sensitive reads, shorten `maxAge`, or disable `cookieCache` and use [Redis](/docs/guides/shared-storage) / [Durable Objects](/docs/integrations/cloudflare-workers) as `secondaryStorage` for instant revocation." },
+    { type: "h2", text: "MySQL collation mismatch" },
+    { type: "p", text: "MySQL's default `utf8mb4_0900_ai_ci` collation ignores letter case and accents, causing case-sensitive tokens or accented emails to collide when using Drizzle Kit or Prisma. Create the MySQL database with a binary collation before running migrations:" },
+    { type: "code", lang: "sql", code: "CREATE DATABASE app CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;" },
+    { type: "h2", text: "Next.js Server Components do not extend the session" },
+    { type: "p", text: "Next.js Server Components cannot write response cookies, so `getSession(auth, await headers())` validates without sliding refresh. If your pages never call `authClient.useSession()`, call `extendSession` from `@authward/next` in `proxy.ts`, or pass `await cookies()` to `getSession` in Route Handlers and Server Actions. See [Next.js](/docs/integrations/nextjs#keep-active-users-signed-in)." },
+    { type: "h2", text: "413 PAYLOAD_TOO_LARGE, missing baseURL and INVALID_OPTIONS" },
+    {
+      type: "table",
+      head: ["Error", "Cause and fix"],
+      rows: [
+        ["`413 PAYLOAD_TOO_LARGE`", "Request exceeded `advanced.maxBodySize` (default 1 MB). Avoid sending base64 images to auth routes, or raise `maxBodySize` up to 10 MB."],
+        ["`Set baseURL so Authward can build links`", "Authward refused to trust an unchecked `Host` header when building an email or OAuth link. Set `baseURL` or `AUTH_URL`."],
+        ["`INVALID_OPTIONS` at startup", "The error names the bad option — usually a missing, short (<32 chars) or placeholder `AUTH_SECRET`. Generate one with `npx @authward/cli secret`."],
+      ],
+    },
+  ],
+};

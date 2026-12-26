@@ -1,0 +1,150 @@
+import { pluginCatalog } from "@/lib/content/plugins";
+import { installTabs } from "../helpers";
+import type { DocPage } from "../types";
+import { clientWith, updateDatabase } from "./shared";
+
+export const pluginsOverview: DocPage = {
+  slug: "plugins",
+  title: "Plugins",
+  description: "Add features only when you need them.",
+  blocks: [
+    { type: "p", text: "Plugins add endpoints, tables, sign-in checks and client methods. Most come from one package, `@authward/plugins`. Passkeys, JWTs, SAML, Stripe and the dashboard have packages of their own. For smaller bundles, every plugin in `@authward/plugins` also has a tree-shakeable subpath such as `@authward/plugins/two-factor`, `@authward/plugins/organization` and `@authward/plugins/access`." },
+    installTabs("@authward/plugins"),
+    { type: "h2", text: "Add a plugin" },
+    {
+      type: "steps",
+      items: [
+        { title: "Turn it on in the server", code: { lang: "ts", filename: "auth.ts", code: `import { createAuth } from "@authward/core";\nimport { auditLog, trustedDevices, twoFactor } from "@authward/plugins";\n\nexport const auth = createAuth({\n  // ...\n  plugins: [twoFactor({ issuer: "Acme" }), trustedDevices(), auditLog()],\n});` } },
+        { title: "Add its client plugin", text: "Methods are typed without it. A client plugin tells the client which calls change who is signed in, so `useSession` updates. Not every plugin has one.", code: { lang: "ts", filename: "auth-client.ts", code: `import { createAuthClient } from "@authward/client/react";\nimport { auditLogClient, trustedDevicesClient, twoFactorClient } from "@authward/plugins/client";\nimport type { auth } from "./auth";\n\nexport const authClient = createAuthClient<typeof auth>({\n  plugins: [twoFactorClient(), trustedDevicesClient(), auditLogClient()],\n});` } },
+        { title: "Update your database", text: "Many plugins add tables or columns. Use `generate` for Drizzle, Prisma or SQL files, then run your migration, or `migrate` with Kysely.", code: { lang: "bash", code: "npx @authward/cli generate   # or: npx @authward/cli migrate" } },
+      ],
+    },
+    { type: "p", text: "Plugins run in the order you list them. When the order of two matters, `createAuth` refuses the wrong one at start-up and says so." },
+    { type: "h2", text: "All plugins" },
+    {
+      type: "table",
+      head: ["Plugin", "What it adds"],
+      rows: pluginCatalog.map((p) => [`[${p.name}](/docs/plugins/${p.slug})`, p.summary]),
+    },
+    { type: "p", text: "Every plugin uses the same public API you can use. See [Build a plugin](/docs/plugins/build-a-plugin)." },
+  ],
+};
+
+export const twoFactor: DocPage = {
+  slug: "plugins/two-factor",
+  title: "Two-factor",
+  description: "Authenticator apps, email and text codes, backup codes and step-up.",
+  blocks: [
+    { type: "p", text: "`twoFactor` asks for a second proof after the password: a code from an authenticator app, an email or a text, or a backup code. Each user turns it on for themselves. The [risk checks](/docs/plugins/risk-checks) can also ask for a code when a sign-in looks unusual." },
+    installTabs("@authward/plugins"),
+    { type: "code", lang: "ts", filename: "auth.ts", code: `import { createAuth } from "@authward/core";\nimport { twoFactor } from "@authward/plugins";\nimport { sendEmail } from "./email"; // your own email function\n\nexport const auth = createAuth({\n  // ...\n  plugins: [\n    twoFactor({\n      issuer: "Acme", // the name authenticator apps show\n      otp: { sendCode: ({ email, code }) => sendEmail(email, \`Your code: \${code}\`) },\n    }),\n  ],\n});` },
+    clientWith("twoFactorClient"),
+    updateDatabase("It adds a `twoFactor` table, `twoFactorEnabled` on the user, and an `attempts` column to `verification`."),
+    { type: "h2", text: "Turn it on" },
+    { type: "p", text: "For a signed-in user, on a settings page:" },
+    { type: "code", lang: "ts", code: `// 1. Show data.totpURI as a QR code, and data.backupCodes once.\nconst { data } = await authClient.twoFactor.enable({ password });\n\n// 2. The user types the first code from the app. Two-factor is on after this.\nawait authClient.twoFactor.confirm({ code: "482913" });` },
+    { type: "h2", text: "Pass a challenge" },
+    { type: "p", text: "When two-factor is on, sign-in returns `{ challenge, methods }` instead of a session. Show a field for the code and send it to finish." },
+    { type: "code", lang: "ts", code: `const { data } = await authClient.signIn.email({ email, password });\nif (data && "challenge" in data) {\n  // data.challenge is the method offered first, data.methods all of them.\n  // If the user picks email instead: await authClient.twoFactor.sendOtp()\n  await authClient.twoFactor.verify({ code, trustDevice: true });\n}` },
+    { type: "p", text: "When the first method is an emailed or texted code, it is sent right away. A sign-in that leaves the page, such as at a provider or from a magic link, comes back to `callbackURL` with `?challenge=totp&methods=totp,backup-code`. Show the second step there. The [prebuilt screens](/docs/ui/components) do all of this." },
+    { type: "table", head: ["Method", "What it does"], rows: [
+      ["`twoFactor.enable({ password, method })`", "Starts setup and returns the QR link and backup codes"],
+      ["`twoFactor.confirm({ code })`", "Confirms the authenticator app"],
+      ["`twoFactor.disable({ password })`", "Turns two-factor off"],
+      ["`twoFactor.generateBackupCodes({ password })`", "Replaces the backup codes"],
+      ["`twoFactor.getTotpUri({ password })`", "Shows the QR link again, until a code is confirmed"],
+      ["`twoFactor.sendOtp()`", "Emails a code during a challenge"],
+      ["`twoFactor.sendSms()`", "Texts a code during a challenge"],
+      ["`twoFactor.verify({ code, trustDevice })`", "Passes the challenge and starts the session"],
+    ] },
+    { type: "h2", text: "Options" },
+    { type: "table", head: ["Option", "Default", "What it does"], rows: [
+      ["`method`", "`totp`", "The method offered first: `totp`, `email-otp` or `sms`"],
+      ["`issuer`", "`appName`", "The name authenticator apps show"],
+      ["`totp`", "`{ digits: 6, period: 30 }`", "Authenticator app codes"],
+      ["`otp.sendCode`", "none", "Sends emailed codes. Without it, email codes are off"],
+      ["`otp.length`, `otp.expiresIn`", "`6`, `300`", "Digits and seconds of emailed and texted codes"],
+      ["`sms.sendCode`", "none", "Sends texted codes. Without it, they are off"],
+      ["`backupCodes.amount`", "`10`", "How many backup codes a user gets"],
+      ["`stepUp`", "off", "`true`, or `{ paths, extraPaths, maxAge }`. See below"],
+    ] },
+    { type: "h2", text: "Text codes" },
+    { type: "code", lang: "ts", code: `twoFactor({ method: "sms", sms: { sendCode: ({ phoneNumber, code }) => sendText(phoneNumber, code) } });` },
+    { type: "p", text: "Users with a number verified by the [phone number](/docs/plugins/phone-number) plugin can get codes by text. A user with a [passkey](/docs/plugins/passkey) can use it as the second factor too." },
+    { type: "h2", text: "Step-up before sensitive changes" },
+    { type: "code", lang: "ts", code: `twoFactor({ stepUp: true }); // or { extraPaths: ["/privacy/export", "/organization/*"], maxAge: 600 }` },
+    { type: "p", text: "With `stepUp`, a user with two-factor proves it again before anything that changes how the account signs in or hands out lasting access: changing the email or password, deleting the account, linking a provider, and changing API keys, passkeys or two-factor itself. `extraPaths` adds routes to that list and `paths` replaces it. Without a fresh proof the request fails with `STEP_UP_REQUIRED`." },
+    { type: "code", lang: "ts", code: `await authClient.twoFactor.stepUp.sendCode({ method: "email-otp" }); // or "sms"\nawait authClient.twoFactor.stepUp({ code }); // app, emailed, texted or backup code` },
+    { type: "p", text: "A proof lasts `maxAge` seconds, 10 minutes by default, for that session. A user gets five tries per 15 minutes. Users without two-factor are not asked." },
+    { type: "h2", text: "Security notes" },
+    { type: "list", items: [
+      "Authenticator secrets are encrypted. Email, text and backup codes are stored as hashes, and each authenticator code works once.",
+      "Five wrong codes end the challenge, and wrong codes also count per user across sign-ins.",
+      "`password` can be left out while the session is fresh (10 minutes by default) and two-factor is still off. Once it is on, turning it off or replacing codes needs the password or a step-up.",
+      "Setting up a new authenticator keeps the old one working until the new one is confirmed.",
+      "After a magic link or an emailed code, an emailed code doesn't count as the second factor.",
+    ] },
+    { type: "h2", text: "Related pages" },
+    { type: "list", items: ["[Trusted devices](/docs/plugins/trusted-devices) to skip the code on a known browser.", "[Passkeys](/docs/plugins/passkey) as a second factor without codes."] },
+  ],
+};
+
+export const trustedDevices: DocPage = {
+  slug: "plugins/trusted-devices",
+  title: "Trusted devices",
+  description: "Skip the code on a browser that passed a check recently.",
+  blocks: [
+    { type: "p", text: "People stop using two-factor when it asks every time. With `trustedDevices`, a browser that passed a check skips the code for 30 days. It works together with [two-factor](/docs/plugins/two-factor)." },
+    installTabs("@authward/plugins"),
+    { type: "code", lang: "ts", filename: "auth.ts", code: `import { createAuth } from "@authward/core";\nimport { trustedDevices, twoFactor } from "@authward/plugins";\n\nexport const auth = createAuth({\n  // ...\n  plugins: [twoFactor(), trustedDevices({ days: 30, maxPerUser: 10 })],\n});` },
+    { type: "code", lang: "ts", filename: "auth-client.ts", code: `import { createAuthClient } from "@authward/client/react";\nimport { trustedDevicesClient, twoFactorClient } from "@authward/plugins/client";\nimport type { auth } from "./auth";\n\nexport const authClient = createAuthClient<typeof auth>({\n  plugins: [twoFactorClient(), trustedDevicesClient()],\n});` },
+    updateDatabase("It adds a `trustedDevice` table."),
+    { type: "h2", text: "Trust a device" },
+    { type: "p", text: "Offer a \"Trust this device\" box next to the code field, and pass the answer on:" },
+    { type: "code", lang: "ts", code: `await authClient.twoFactor.verify({ code, trustDevice: true });` },
+    { type: "h2", text: "List and forget devices" },
+    { type: "code", lang: "ts", code: `const { data } = await authClient.trustedDevices.list();\n// data.devices: [{ id, userAgent, lastUsedAt, expiresAt, current }]\n\nawait authClient.trustedDevices.revoke({ id: deviceId });\nawait authClient.trustedDevices.revokeAll();` },
+    { type: "h2", text: "Options" },
+    { type: "table", head: ["Option", "Default", "What it does"], rows: [
+      ["`days`", "`30`", "Days a device stays trusted"],
+      ["`maxPerUser`", "`10`", "Devices one user can trust at once. The oldest is dropped past this"],
+    ] },
+    { type: "h2", text: "Security notes" },
+    { type: "list", items: [
+      "The browser gets a signed, HTTP-only cookie, and only a hash of it is stored.",
+      "Every device is forgotten after a new password, a new email, a change to two-factor, or signing out of all other sessions.",
+      "A trusted device skips the two-factor code, but not a block by the [risk checks](/docs/plugins/risk-checks).",
+    ] },
+  ],
+};
+
+export const riskChecks: DocPage = {
+  slug: "plugins/risk-checks",
+  title: "Risk checks",
+  description: "Score each sign-in and choose what happens next.",
+  blocks: [
+    { type: "p", text: "`riskChecks` gives each sign-in a score from 0 to 100 and then lets it through, asks for a code or blocks it. Most people never see a code, and a stolen password alone is often not enough." },
+    installTabs("@authward/plugins"),
+    { type: "code", lang: "ts", filename: "auth.ts", code: `import { createAuth } from "@authward/core";\nimport { riskChecks, twoFactor } from "@authward/plugins";\nimport { sendEmail } from "./email"; // your own email function\n\nexport const auth = createAuth({\n  // ...\n  plugins: [\n    twoFactor({ otp: { sendCode: ({ email, code }) => sendEmail(email, \`Your code: \${code}\`) } }),\n    riskChecks({\n      onBlock: ({ user }) => sendEmail(user.email, "We stopped a sign-in to your account."),\n    }),\n  ],\n});` },
+    updateDatabase("It adds a `riskEvent` table with each user's recent sign-ins."),
+    { type: "callout", tone: "warn", text: "Set `otp.sendCode` in [two-factor](/docs/plugins/two-factor). A challenge is sent through it, also to users without two-factor. With no way to send a code, the sign-in is blocked, and a warning at start-up says so." },
+    { type: "p", text: "On the client, a challenge looks like any [two-factor challenge](/docs/plugins/two-factor#pass-a-challenge). A blocked sign-in gives `SIGN_IN_BLOCKED`." },
+    { type: "h2", text: "Signals" },
+    { type: "p", text: "A new device, a new country, impossible travel, recent failures and your IP check. See [Risk and trust](/docs/concepts/risk-and-trust) for the weights and the score of each outcome." },
+    { type: "h2", text: "Options" },
+    { type: "table", head: ["Option", "Default", "What it does"], rows: [
+      ["`thresholds`", "`{ challenge: 30, block: 80 }`", "Scores that ask for a code, and that block"],
+      ["`weights`", "see Risk and trust", "How much each signal adds, such as `{ newDevice: 40 }`"],
+      ["`impossibleTravel`", "`{ maxSpeedKmh: 900 }`", "The fastest believable travel. `false` turns the check off"],
+      ["`geo`", "`cloudflareGeo()`", "Where the location comes from"],
+      ["`ipReputation`", "none", "Your own check of an IP, from 0 (clean) to 1 (known bad)"],
+      ["`failureWindow`", "`900`", "Seconds that wrong passwords count for"],
+      ["`historySize`", "`50`", "Sign-ins kept per user to compare with"],
+      ["`onBlock`", "none", "Runs when a sign-in is blocked"],
+    ] },
+    { type: "h2", text: "Where the location comes from" },
+    { type: "p", text: "No paid lookup service is needed. `cloudflareGeo()`, the default, reads the location that Cloudflare Workers put on a request. For another server behind Cloudflare's proxy, use `cloudflareGeo({ trustHeaders: true })`. Elsewhere, name the headers your host overwrites:" },
+    { type: "code", lang: "ts", code: `import { headersGeo, riskChecks } from "@authward/plugins";\n\nriskChecks({\n  geo: headersGeo({\n    country: "x-vercel-ip-country",\n    latitude: "x-vercel-ip-latitude",\n    longitude: "x-vercel-ip-longitude",\n  }),\n});` },
+    { type: "p", text: "With no location, the country and travel signals add nothing. Never use a header that visitors can set themselves." },
+  ],
+};

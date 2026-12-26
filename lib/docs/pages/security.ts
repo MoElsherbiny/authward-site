@@ -1,0 +1,78 @@
+import { site } from "@/lib/site";
+import type { DocPage } from "../types";
+
+export const security: DocPage = {
+  slug: "concepts/security",
+  title: "Security model",
+  description: "The threats each flow faces, what stops them, and how to rotate your secret.",
+  blocks: [
+    { type: "p", text: "This page says what Authward protects against, what it leaves to you, and how to rotate your secret. Every flow has a written threat model. No system is unbreakable, so the goal is defense in depth: no single secret, database row, header or check is enough to take over an account." },
+    { type: "h2", text: "No single point of failure" },
+    {
+      type: "table",
+      head: ["If an attacker gets…", "They still cannot…"],
+      rows: [
+        ["A copy of the database", "Sign in. Session tokens and email links are stored as SHA-256 hashes, passwords as scrypt hashes, and OAuth tokens and 2FA secrets are encrypted with AES-GCM."],
+        ["One derived key", "Use another purpose. Cookie, token and encryption keys are separate HKDF outputs."],
+        ["An old secret after rotation", "Use it once you remove it from `previousSecrets`."],
+        ["A user's password", "Pass two-factor, a passkey or a risk challenge when those are on."],
+        ["A forged `Host` header", "Put their site in an email link. Links use `baseURL` or a trusted origin."],
+        ["Many IP addresses", "Keep guessing one password. After repeated failures the email locks, whatever IP the tries come from."],
+      ],
+    },
+    { type: "callout", tone: "note", text: "Defaults fail closed. An unknown origin, an unsigned cookie, an expired or reused token, a missing permission or a bad option is refused, never let through." },
+    { type: "h2", text: "Rotate your secret" },
+    { type: "p", text: "Put the new secret in `secret` and move the old one to `previousSecrets`. New cookies and tokens use the new secret, and ones made with the old secret keep working, so nobody is signed out." },
+    { type: "code", lang: "ts", code: `createAuth({\n  secret: process.env.AUTH_SECRET, // the new one\n  previousSecrets: [process.env.AUTH_SECRET_OLD!], // or AUTH_PREVIOUS_SECRETS="old1,old2"\n});` },
+    { type: "p", text: "Some values outlive every cookie, such as two-factor secrets, provider tokens and signing keys. Move them to the new secret before you drop the old one, or those users are locked out:" },
+    { type: "code", lang: "bash", code: "npx @authward/cli reseal --preview   # what still needs the old secret\nnpx @authward/cli reseal             # move it, after asking" },
+    { type: "callout", tone: "warn", text: "Never list a secret that leaked: a retired secret is still trusted. Replace it at once and leave it out of `previousSecrets`. Everyone signs in again, and values encrypted with it, such as two-factor secrets, have to be set up again." },
+    { type: "h2", text: "Account lockout" },
+    { type: "p", text: "After 10 wrong passwords in 15 minutes from one network, that network can't sign in to the email or phone number for 15 minutes. After 50 from different networks, nobody can. A device where the user signed in before has a count of its own, so an attacker can't easily lock a real user out. A successful sign-in clears the count, and a password reset ends the lock. An email with no account locks the same way, so a lock reveals nothing. Counts are stored under a keyed hash, never the email itself." },
+    { type: "code", lang: "ts", code: `createAuth({\n  emailAndPassword: {\n    enabled: true,\n    lockout: { maxFailures: 10, window: 900, duration: 900 }, // the defaults; false turns it off\n  },\n});` },
+    { type: "h2", text: "Tested attacks" },
+    { type: "p", text: "The test suite tries these against the library:" },
+    {
+      type: "list",
+      items: [
+        "Forged, edited and replayed session cookies, and token hashes copied from a stolen database.",
+        "Reset links used twice, and verification links used as reset links.",
+        "Operator and SQL injection in request bodies, and privileged fields at sign-up.",
+        "Cross-site form posts, open redirects through `callbackURL`, and Host header poisoning.",
+        "Timing: an unknown email does the same hashing work as a wrong password.",
+        "Password guessing across many IPs, and IPv6 clients that rotate addresses inside one /64.",
+        "Reaching another organization's data by id, and making a role stronger than your own.",
+      ],
+    },
+    { type: "h2", text: "What your app must do" },
+    {
+      type: "list",
+      items: [
+        "Set `baseURL` and serve your app over HTTPS.",
+        "Name your host's client IP header in `advanced.ipAddressHeaders`, or visitors share one count on sign-in and other routes aren't limited.",
+        "On serverless, keep limits and lockout counts in the database or secondary storage.",
+        "Keep the secret in a secret manager, never in your repository.",
+        "Check permissions in every route and server action of your own. A hidden button protects nothing.",
+        "Run [`npx @authward/cli doctor`](/docs/reference/cli#doctor) before each deploy.",
+      ],
+    },
+    { type: "h2", text: "Safe defaults" },
+    {
+      type: "list",
+      items: [
+        "Session cookies use the `__Host-` prefix on HTTPS, so a subdomain can't set or replace them.",
+        "Sessions end after `maxLifetime` (30 days) however active they are, and ending other sessions needs a recent sign-in or the password.",
+        "New passwords need 15 characters, and common ones, or ones with the user's own name or email name, are refused.",
+        "Social sign-in checks the provider's `iss` value (RFC 9207), which stops mix-up attacks between providers.",
+        "Line breaks and control characters in log text are escaped, and every refused permission check is logged with its route.",
+        "Apps that register themselves with your OpenID provider only get refresh tokens if they ask for that grant.",
+      ],
+    },
+    { type: "h2", text: "Checked against OWASP ASVS 5.0" },
+    { type: "p", text: "Every Level 1 and 2 requirement of the OWASP Application Security Verification Standard, plus Level 3 for sessions and cryptography, has a result and the code, test or document behind it: 264 in all. Authward meets 190, 31 are your app's or host's job (such as TLS and log storage), 38 don't apply to an auth library, and 5 are not met yet, or only in part." },
+    { type: "callout", tone: "warn", text: "This is the project's internal OWASP ASVS 5.0 self-assessment, not an independent third-party audit. See [Incident runbooks](/docs/security/runbooks) for operational response steps." },
+    { type: "h2", text: "Reporting a vulnerability" },
+    { type: "p", text: `Report privately through GitHub's private vulnerability reporting or by email to ${site.securityEmail}, never in a public issue. Say which package and version, what an attacker could do, and the smallest steps to reproduce it. You get a reply within 3 working days. Once confirmed, the aim is a released fix within 7 days for critical issues, 14 for high, 30 for medium and in the next minor release for low, each with a GitHub security advisory.` },
+    { type: "p", text: "CI scans every commit for leaked secrets with gitleaks, scans code with Semgrep and audits dependencies for known vulnerabilities." },
+  ],
+};

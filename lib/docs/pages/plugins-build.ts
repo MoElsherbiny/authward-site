@@ -1,0 +1,36 @@
+import type { DocPage } from "../types";
+
+export const buildPlugin: DocPage = {
+  slug: "plugins/build-a-plugin",
+  title: "Build a plugin",
+  description: "Add a table, endpoints and typed client methods of your own.",
+  blocks: [
+    { type: "p", text: "Two-factor, trusted devices, risk checks and the audit log use the same `AuthPlugin` shape you use here. This example keeps private notes per user." },
+    { type: "h2", text: "1. Add a table" },
+    { type: "code", lang: "ts", code: `import type { ModelDefinition } from "@authward/core";\n\nexport const notesSchema: Readonly<Record<string, Partial<ModelDefinition>>> = {\n  note: {\n    modelName: "note",\n    fields: {\n      userId: { type: "string", index: true, references: { model: "user", field: "id", onDelete: "cascade" } },\n      text: { type: "string" },\n      createdAt: { type: "date" },\n      updatedAt: { type: "date" },\n    },\n  },\n};` },
+    { type: "p", text: "Fields named `id`, `createdAt` and `updatedAt` are filled in for you. A plugin can also add fields to `user` or `session`. Users can't set those themselves unless you mark them `input: true`." },
+    { type: "h2", text: "2. Add endpoints" },
+    { type: "code", lang: "ts", code: `import { createEndpoint, requireSession } from "@authward/core";\nimport { z } from "zod";\n\ntype NoteRow = { id: string; userId: string; text: string };\n\nconst addNote = createEndpoint(\n  "/notes/add",\n  { method: "POST", body: z.object({ text: z.string().min(1).max(500) }) },\n  async (ctx) => {\n    const { user } = await requireSession(ctx);\n    const note = await ctx.context.store.create<NoteRow>("note", { userId: user.id, text: ctx.body.text });\n    return { id: note?.id ?? null };\n  },\n);\n\nconst listNotes = createEndpoint("/notes/list", { method: "GET" }, async (ctx) => {\n  const { user } = await requireSession(ctx);\n  const notes = await ctx.context.store.findMany<NoteRow>("note", { where: [{ field: "userId", value: user.id }] });\n  return { notes: notes.map(({ id, text }) => ({ id, text })) };\n});` },
+    { type: "h2", text: "3. Put it together" },
+    { type: "code", lang: "ts", code: `import type { AuthPlugin } from "@authward/core";\n\nconst notesEndpoints = { addNote, listNotes };\n\nexport function notes(): AuthPlugin<typeof notesEndpoints> {\n  return {\n    id: "notes",\n    schema: notesSchema,\n    endpoints: notesEndpoints,\n    rateLimit: [{ path: "/notes/*", window: 60, max: 30 }],\n  };\n}` },
+    { type: "p", text: "Type the return as `AuthPlugin<typeof yourEndpoints>`. That one type is what lets the server API and the client know your endpoints. Then use it like any other plugin, and run `npx @authward/cli generate` or `migrate` to add the table." },
+    { type: "code", lang: "ts", filename: "auth.ts", code: `import { createAuth } from "@authward/core";\n\nexport const auth = createAuth({\n  // ...\n  plugins: [notes()],\n});\n\nawait auth.api.listNotes({ headers: request.headers });` },
+    { type: "h2", text: "4. Use it on the client" },
+    { type: "p", text: "The path picks the client method: `/notes/add` becomes `authClient.notes.add()`. The client guesses GET for an endpoint with no input and POST for the rest, and `pathMethods` corrects a wrong guess." },
+    { type: "code", lang: "ts", filename: "auth-client.ts", code: `import { createAuthClient } from "@authward/client";\n\nexport const authClient = createAuthClient<typeof auth>({\n  plugins: [{ id: "notes", pathMethods: { "/notes/list": "GET" } }],\n});\n\nconst { data } = await authClient.notes.list();\n//      ^? { notes: { id: string; text: string }[] } | null` },
+    { type: "p", text: "List a route that signs the user in or out in `sessionRoutes`, so the client asks for the session again after it." },
+    { type: "h2", text: "Go further" },
+    { type: "table", head: ["Field", "What it does"], rows: [
+      ["`hooks`", "Runs before or after endpoints your matcher picks"],
+      ["`middlewares`", "A before hook for one path or a prefix like `/notes/*`"],
+      ["`rateLimit`", "Limits for your paths; the app's own rules win"],
+      ["`signIn`", "Takes part in sign-in: `inspect`, `assess`, `challenges`, `onSuccess`"],
+      ["`onEvent`", "Receives every security event. A notice, not a guarantee: an error is only logged"],
+      ["`publicInfo`", "A few settings sign-in screens may read. Anyone can read them"],
+      ["`runsAfter`, `runsBefore`", "Other plugins this one must be listed after or before"],
+      ["`init`", "Runs once when the auth context is ready"],
+      ["`$ERROR_CODES`", "Your error codes and their HTTP status"],
+    ] },
+    { type: "callout", tone: "note", text: "Use only web APIs, store hashes instead of tokens, and return 404 for rows that are not the user's, so ids can't be probed." },
+  ],
+};
