@@ -10,8 +10,8 @@ const sections: SidebarSection[] = docSections.map((s) => ({
 
 export default function DocsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-7xl">
-      <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r border-line px-4 py-8 lg:block">
+    <div className="shell flex gap-10 lg:gap-14">
+      <aside className="sticky top-16 -ms-3 hidden h-[calc(100svh-4rem)] w-60 shrink-0 overflow-y-auto border-e border-line py-10 pe-4 lg:block">
         <Sidebar sections={sections} />
       </aside>
       <div className="min-w-0 flex-1">{children}</div>

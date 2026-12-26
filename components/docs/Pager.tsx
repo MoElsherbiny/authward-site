@@ -6,17 +6,17 @@ function PagerLink({ page, dir }: { page: DocPage; dir: "prev" | "next" }) {
   return (
     <Link
       href={docHref(page)}
-      className={`group flex flex-col rounded-lg border border-line p-4 transition-colors hover:border-fg/25 ${dir === "next" ? "items-end text-end" : ""}`}
+      className={`group flex h-full flex-col border-t-2 border-fg py-5 transition-colors hover:border-zero hover:text-zero ${dir === "next" ? "items-end text-end" : ""}`}
     >
-      <span className="text-[11px] uppercase tracking-wider text-subtle">{dir === "prev" ? "Previous" : "Next"}</span>
-      <span className="mt-1 font-medium">{page.title}</span>
+      <span className="text-sm text-subtle">{dir === "prev" ? "Previous" : "Next"}</span>
+      <span className="pixel mt-2 text-2xl leading-tight!">{page.title}</span>
     </Link>
   );
 }
 
 export function Pager({ prev, next }: { prev?: DocPage; next?: DocPage }) {
   return (
-    <nav aria-label="Previous and next page" className="mt-6 grid gap-3 sm:grid-cols-2">
+    <nav aria-label="Previous and next page" className="mt-10 grid gap-8 sm:grid-cols-2">
       <div>{prev ? <PagerLink page={prev} dir="prev" /> : null}</div>
       <div>{next ? <PagerLink page={next} dir="next" /> : null}</div>
     </nav>

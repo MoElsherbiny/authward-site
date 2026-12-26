@@ -4,36 +4,54 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Light and dark tokens. Utilities read these through @theme inline. */
-:root {
-  --ink: #ffffff;
-  --panel: #fafafa;
-  --raised: #f4f4f5;
-  --line: rgba(0, 0, 0, 0.09);
-  --fg: #09090b;
-  --muted: #52525b;
-  --subtle: #63636b;
-  --glow: rgba(0, 0, 0, 0.08);
-  --thumb: rgba(0, 0, 0, 0.18);
-  --thumb-hover: rgba(0, 0, 0, 0.32);
-  --selection: rgba(0, 0, 0, 0.12);
+/* Two grounds, day and night. Zero is the calm side, one is the suspicious side.
+   .ground-invert puts a section on the other ground. */
+:root,
+.dark .ground-invert {
+  --ink: #f4f6fa;
+  --panel: #ffffff;
+  --raised: #e6eaf2;
+  --line: rgba(20, 30, 50, 0.18);
+  --fg: #0a0e17;
+  --muted: #465066;
+  --subtle: #566077;
+  --zero: #0f5fc2;
+  --one: #c4262e;
+  --thumb: rgba(20, 30, 50, 0.24);
+  --thumb-hover: rgba(20, 30, 50, 0.4);
   color-scheme: light;
 }
 
-.dark {
-  --ink: #000000;
-  --panel: #0a0a0a;
-  --raised: #111111;
-  --line: rgba(255, 255, 255, 0.1);
-  --fg: #fafafa;
-  --muted: #b4b4bd;
-  --subtle: #a1a1aa;
-  --glow: rgba(255, 255, 255, 0.22);
-  --thumb: rgba(255, 255, 255, 0.16);
-  --thumb-hover: rgba(255, 255, 255, 0.3);
-  --selection: rgba(255, 255, 255, 0.18);
+.dark,
+:root:not(.dark) .ground-invert {
+  --ink: #05070c;
+  --panel: #0b0e15;
+  --raised: #141925;
+  --line: rgba(180, 190, 210, 0.18);
+  --fg: #eef1f7;
+  --muted: #b4bed2;
+  --subtle: #8f9ab0;
+  --zero: #63aaff;
+  --one: #ff787a;
+  --thumb: rgba(180, 190, 210, 0.22);
+  --thumb-hover: rgba(180, 190, 210, 0.4);
   color-scheme: dark;
 }
+
+/* The two bits as full grounds. The same in both themes. */
+.ground-zero,
+.ground-one {
+  --ink: #63aaff;
+  --panel: #63aaff;
+  --raised: rgba(5, 7, 12, 0.1);
+  --line: rgba(5, 7, 12, 0.32);
+  --fg: #05070c;
+  --muted: #111a29;
+  --subtle: #17243a;
+  --zero: #05070c;
+  --one: #05070c;
+}
+.ground-one { --ink: #ff787a; --panel: #ff787a; --muted: #2a0f12; --subtle: #36151a; }
 
 @theme inline {
   --color-ink: var(--ink);
@@ -43,107 +61,76 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
-  --color-glow: var(--glow);
+  --color-zero: var(--zero);
+  --color-one: var(--one);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @theme {
-  --animate-shimmer: shimmer 6s linear infinite;
-  --animate-float: float 8s ease-in-out infinite;
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-marquee-reverse: marquee 40s linear infinite reverse;
-
-  @keyframes shimmer {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-  }
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
+  /* Square corners everywhere: the site is drawn on a bit grid. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --text-display: clamp(2.375rem, 0.6rem + 6.2vw, 5.75rem);
+  --text-title: clamp(2rem, 1rem + 3.6vw, 4rem);
+  --text-lead: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Base polish: smooth anchors clearing the sticky header, crisp type, quiet selection. */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6rem;
+  background: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
-body {
-  background: var(--ink);
-  color: var(--fg);
+body { color: var(--fg); }
+
+::selection { background: var(--zero); color: var(--ink); }
+
+@layer base {
+  :focus-visible { outline: 2px solid var(--zero); outline-offset: 3px; }
 }
 
-::selection {
-  background: var(--selection);
-  color: var(--fg);
+@utility pixel {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-wrap: balance;
 }
 
-.grid-bg {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+/* The page gutter, and the clear column between the two battle fields. */
+@utility shell {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+@utility clear-shell {
+  width: 100%;
+  max-width: 67.5rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 1.5rem);
 }
 
-.dot-bg {
-  background-image: radial-gradient(color-mix(in oklab, var(--fg) 14%, transparent) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-.text-shine {
-  background: linear-gradient(90deg, var(--subtle) 0%, var(--fg) 40%, var(--subtle) 80%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.marquee-mask {
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-}
-
-:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
+/* A digit that swaps between 0 and 1 on two stacked rows. */
+.bit { display: inline-block; height: 1em; overflow: clip; line-height: 1; }
+.bit > span { display: block; transition: transform 320ms var(--ease-arrive); }
+.bit > span > span { display: block; height: 1em; }
+.bit[data-on="true"] > span { transform: translateY(-1em); }
 
 /* Thin, theme-aware scrollbars that stay easy to grab. */
 * { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: var(--thumb);
-  border: 2px solid transparent;
-  border-radius: 999px;
-  background-clip: padding-box;
-}
-::-webkit-scrollbar-thumb:hover { background: var(--thumb-hover); background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: var(--thumb); }
+::-webkit-scrollbar-thumb:hover { background: var(--thumb-hover); }
 ::-webkit-scrollbar-corner { background: transparent; }
-
-@keyframes reveal-up {
-  from { opacity: 0; translate: 0 12px; }
-  to { opacity: 1; translate: 0 0; }
-}
-
-.reveal-load {
-  animation: reveal-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--reveal-delay, 0s);
-}
-
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal-up linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 50%;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -7,15 +7,15 @@ type Step = { title: string; text?: string; code?: CodeSpec };
 
 export function Steps({ items }: { items: Step[] }) {
   return (
-    <ol className="relative my-6 ms-3 list-none border-s border-line ps-0">
+    <ol className="my-6 list-none ps-0!">
       {items.map((step, i) => (
-        <li key={step.title} className="relative pb-6 ps-8 last:pb-0">
-          <span className="absolute -start-3 top-0 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-ink text-xs">
+        <li key={step.title} className="grid grid-cols-[2.5rem_1fr] border-t border-line py-6 sm:grid-cols-[4rem_1fr]">
+          <span className="pixel text-3xl text-zero sm:text-4xl">
             {i + 1}
           </span>
-          <h3 id={slugify(`${i + 1} ${step.title}`)} className="mt-0!">{step.title}</h3>
+          <div className="min-w-0 [&>:last-child]:mb-0"><h3 id={slugify(`${i + 1} ${step.title}`)} className="mt-0!">{step.title}</h3>
           {step.text ? <p><Inline text={step.text} /></p> : null}
-          {step.code ? <CodeBlock {...step.code} /> : null}
+          {step.code ? <CodeBlock {...step.code} /> : null}</div>
         </li>
       ))}
     </ol>

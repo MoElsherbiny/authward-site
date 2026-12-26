@@ -77,11 +77,11 @@ export function Tabs({ tabs, className = "" }: Props) {
   }
 
   return (
-    <div dir="ltr" className={`overflow-hidden rounded-lg border border-line bg-panel ${className}`}>
+    <div dir="ltr" className={`overflow-hidden border border-line bg-panel ${className}`}>
       <div
         role="tablist"
         onKeyDown={onKeyDown}
-        className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line px-2 pt-2 [scrollbar-width:none]"
+        className="flex overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none]"
       >
         {tabs.map((tab, i) => (
           <button
@@ -94,10 +94,10 @@ export function Tabs({ tabs, className = "" }: Props) {
             aria-selected={i === active}
             aria-controls={`${id}-panel-${i}`}
             onClick={() => selectTab(i)}
-            className="relative px-3 pb-2 pt-1 text-xs text-subtle transition-colors hover:text-fg aria-selected:text-fg"
+            className="relative min-h-12 shrink-0 px-4 font-mono text-sm text-muted transition-colors hover:text-fg focus-visible:outline-offset-[-2px] aria-selected:text-fg"
           >
             {tab.label}
-            {i === active ? <motion.span layoutId={`${id}-underline`} className="absolute inset-x-2 bottom-0 h-px bg-fg" /> : null}
+            {i === active ? <motion.span layoutId={`${id}-underline`} className="absolute inset-x-0 bottom-0 h-[3px] bg-zero" /> : null}
           </button>
         ))}
       </div>

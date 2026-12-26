@@ -58,21 +58,24 @@ export default async function DocPageView({ params }: Props) {
   const href = docHref(page);
 
   return (
-    <div className="flex gap-12 px-6 py-12 lg:px-12">
-      <article className="prose-doc min-w-0 max-w-3xl flex-1">
-        <DocHeader
-          section={sectionOf(page.slug)?.title}
-          title={page.title}
-          description={page.description}
-          markdown={toMarkdown(page)}
-        />
-        <Blocks blocks={page.blocks} />
-        <DocFooter editUrl={editUrlFor(page.slug)} issueUrl={issueUrlFor(href)} />
-        <Pager prev={prev} next={next} />
-      </article>
-      <aside className="sticky top-24 hidden h-fit w-52 shrink-0 xl:block">
-        <Toc items={toc} />
-      </aside>
+    <div className="pb-20 pt-10 lg:pt-14">
+      <DocHeader
+        section={sectionOf(page.slug)?.title}
+        title={page.title}
+        description={page.description}
+        markdown={toMarkdown(page)}
+        lead={page.slug === ""}
+      />
+      <div className="flex gap-12">
+        <article className="prose-doc min-w-0 max-w-[46rem] flex-1">
+          <Blocks blocks={page.blocks} />
+          <DocFooter editUrl={editUrlFor(page.slug)} issueUrl={issueUrlFor(href)} />
+          <Pager prev={prev} next={next} />
+        </article>
+        <aside className="sticky top-16 hidden max-h-[calc(100svh-4rem)] w-52 shrink-0 self-start overflow-y-auto py-8 xl:block">
+          <Toc items={toc} />
+        </aside>
+      </div>
     </div>
   );
 }

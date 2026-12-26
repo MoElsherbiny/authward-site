@@ -138,18 +138,18 @@ export function SearchDialog({ initialItems }: { initialItems: SearchEntry[] }) 
         onClick={openDialog}
         onMouseEnter={ensureIndex}
         onFocus={ensureIndex}
-        className="inline-flex h-8 items-center gap-2 rounded-md border border-line px-2.5 text-xs text-subtle transition-colors hover:text-fg md:w-52"
+        className="inline-flex h-11 items-center gap-2 px-3.5 max-[359px]:px-2.5 text-sm text-muted transition-colors hover:text-fg md:me-2 md:h-10 md:w-56 md:border md:border-line md:hover:border-fg/50"
         aria-label="Search the docs"
       >
-        <Icon name="search" className="h-3.5 w-3.5" />
+        <Icon name="search" className="h-4 w-4" />
         <span className="hidden md:inline">Search docs</span>
-        <kbd className="ml-auto hidden rounded border border-line px-1.5 text-[10px] md:inline">{shortcut}</kbd>
+        <kbd className="ms-auto hidden font-mono text-xs text-subtle md:inline">{shortcut}</kbd>
       </button>
       {mounted ? createPortal(
         <AnimatePresence>
           {open ? (
             <motion.div
-              className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[10vh] backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[8vh]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -160,14 +160,14 @@ export function SearchDialog({ initialItems }: { initialItems: SearchEntry[] }) 
                 role="dialog"
                 aria-modal="true"
                 aria-label="Search the docs"
-                className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-ink shadow-2xl"
+                className="w-full max-w-2xl overflow-hidden border border-fg/40 bg-ink"
                 initial={{ y: 12, scale: 0.98 }}
                 animate={{ y: 0, scale: 1 }}
                 exit={{ y: 12, scale: 0.98 }}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={onDialogKeyDown}
               >
-                <div className="flex items-center gap-2 border-b border-line px-4">
+                <div className="flex items-center gap-2 border-b-2 border-line px-4 focus-within:border-zero">
                   <Icon name="search" className="h-4 w-4 shrink-0 text-subtle" />
                   <input
                     ref={inputRef}
@@ -182,14 +182,14 @@ export function SearchDialog({ initialItems }: { initialItems: SearchEntry[] }) 
                     onChange={(e) => { setQuery(e.target.value); setActive(0); }}
                     onKeyDown={onInputKey}
                     placeholder="Search pages, options, error codes, endpoints…"
-                    className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle [&::-webkit-search-cancel-button]:hidden"
+                    className="h-16 min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-subtle [&::-webkit-search-cancel-button]:hidden"
                   />
                   {query ? (
                     <button
                       type="button"
                       onClick={() => { setQuery(""); setActive(0); inputRef.current?.focus(); }}
                       aria-label="Clear search"
-                      className="rounded px-1.5 py-0.5 text-xs text-subtle transition-colors hover:text-fg"
+                      className="min-h-11 px-2 text-sm text-subtle transition-colors hover:text-fg"
                     >
                       Clear
                     </button>
@@ -198,7 +198,7 @@ export function SearchDialog({ initialItems }: { initialItems: SearchEntry[] }) 
                     type="button"
                     onClick={() => closeDialog(true)}
                     aria-label="Close search"
-                    className="rounded border border-line px-1.5 py-0.5 text-[10px] text-subtle transition-colors hover:text-fg"
+                    className="min-h-11 px-2 text-sm text-subtle transition-colors hover:text-fg"
                   >
                     Esc
                   </button>
@@ -213,7 +213,7 @@ export function SearchDialog({ initialItems }: { initialItems: SearchEntry[] }) 
                   onPick={go}
                   onHover={setActive}
                 />
-                <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[11px] text-subtle">
+                <div className="flex items-center justify-between border-t border-line px-4 py-3 text-[13px] text-subtle">
                   <span className="flex items-center gap-3">
                     <span>↑↓ navigate</span>
                     <span>↵ open</span>

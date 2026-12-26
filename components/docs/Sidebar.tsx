@@ -47,7 +47,7 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
   }
 
   return (
-    <nav aria-label="Docs" className="space-y-3 text-sm">
+    <nav aria-label="Docs" className="text-[15px]">
       {sections.map((section, idx) => {
         const isOpen = Boolean(open[section.title]);
         const listId = `${baseId}-section-${idx}`;
@@ -59,12 +59,10 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
               onClick={() => toggle(section.title)}
               aria-expanded={isOpen}
               aria-controls={listId}
-              className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-medium transition-colors hover:bg-fg/[0.04] ${hasCurrent ? "text-fg" : "text-muted hover:text-fg"}`}
+              className={`flex w-full items-center min-h-10 gap-3 px-3 py-2 text-start font-medium transition-colors hover:bg-raised ${hasCurrent ? "text-fg" : "text-muted hover:text-fg"}`}
             >
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-line bg-gradient-to-b from-fg/[0.08] to-transparent text-fg">
-                <Icon name={section.icon} className="h-3.5 w-3.5" />
-              </span>
-              <span className="flex-1 truncate">{section.title}</span>
+              <Icon name={section.icon} className={`h-4 w-4 shrink-0 ${hasCurrent ? "text-zero" : "text-subtle"}`} />
+              <span className="flex-1 leading-snug">{section.title}</span>
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden
@@ -77,7 +75,7 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
               </svg>
             </button>
             {isOpen ? (
-              <ul id={listId} className="ms-5 mt-1.5 border-s border-line">
+              <ul id={listId} className="mb-3 mt-1">
                 {section.links.map((link) => {
                   const current = pathname === link.href;
                   return (
@@ -86,7 +84,7 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
                         ref={current ? activeLinkRef : undefined}
                         href={link.href}
                         aria-current={current ? "page" : undefined}
-                        className="-ms-px block border-s border-transparent py-1 ps-4 text-muted transition-colors hover:text-fg aria-[current=page]:border-fg aria-[current=page]:font-medium aria-[current=page]:text-fg"
+                        className="block py-1.5 pe-3 ps-10 leading-snug text-muted transition-colors hover:text-fg aria-[current=page]:bg-zero aria-[current=page]:font-medium aria-[current=page]:text-ink"
                       >
                         {link.title}
                       </Link>

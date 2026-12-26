@@ -35,9 +35,3 @@ export const pluginCatalog: PluginInfo[] = [
   { name: "stripe", slug: "stripe", summary: "Plans, checkout, trials, seats and entitlements." },
   { name: "openApi", slug: "open-api", summary: "An OpenAPI description of your routes for other languages." },
 ];
-
-/** Names shown in the scrolling plugin rows on the landing page. */
-export const marqueeRows: string[][] = [
-  ["Email & password", "Two-factor", "Trusted devices", "Risk checks", "Impossible travel", "Audit log", "Admin", "API keys", "Rate limit"],
-  ["OAuth", "Magic link", "Email OTP", "Phone number", "Passkey", "Captcha", "Breached passwords", "Organization", "JWT", "M2M", "Multi-session"],
-];

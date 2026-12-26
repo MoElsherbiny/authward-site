@@ -1,18 +1,19 @@
+import { BattleBand } from "@/components/battle/BattleBand";
 import { Button } from "@/components/ui/Button";
-import { HeroMark } from "@/components/landing/HeroMark";
 
 export default function NotFound() {
   return (
-    <div className="relative flex min-h-[60vh] flex-col items-center justify-center px-6 py-24 text-center">
-      <div aria-hidden className="grid-bg absolute inset-0" />
-      <div className="relative flex flex-col items-center">
-        <HeroMark />
-        <p className="mt-8 text-xs uppercase tracking-[0.2em] text-subtle">404</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">This page is not here</h1>
-        <p className="mt-3 max-w-md text-muted">The link may be old, or the page may have moved.</p>
-        <div className="mt-8 flex gap-3">
-          <Button href="/">Go home</Button>
-          <Button href="/docs" variant="ghost">Open the docs</Button>
+    <div className="flex min-h-[calc(100svh-4rem)] flex-col bg-ink">
+      <BattleBand className="min-h-56 flex-1" strength={1.4} />
+      <div className="shell grid gap-x-8 gap-y-8 pb-14 pt-6 lg:grid-cols-12 lg:items-end">
+        <p aria-hidden className="pixel text-[clamp(8rem,2rem+26vw,24rem)] leading-[0.75]! text-one lg:col-span-8">404</p>
+        <div className="lg:col-span-4">
+          <h1 className="pixel text-title">This page is not here</h1>
+          <p className="mt-4 max-w-[40ch] text-lead leading-normal text-muted">The link may be old, or the page may have moved.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button href="/docs">Open the docs</Button>
+            <Button href="/" variant="ghost">Go home</Button>
+          </div>
         </div>
       </div>
     </div>

@@ -24,19 +24,19 @@ export function CodeStep({ code, onSubmit }: Props) {
 
   return (
     <div className="mx-auto max-w-sm">
-      <h2 className="text-xl font-semibold">Check your email</h2>
-      <p className="mt-1 text-sm text-muted">This device is new, so the library sent a six-digit code to {demoUser.email}.</p>
-      <div className="mt-6 rounded-lg border border-dashed border-line bg-ink p-3 text-sm">
-        <p className="text-[11px] uppercase tracking-wider text-subtle">Pretend inbox</p>
-        <p className="mt-1">Your Acme sign-in code is <span className="font-mono font-semibold tracking-widest">{code}</span></p>
+      <h2 className="pixel text-3xl sm:text-4xl">Check your email</h2>
+      <p className="mt-3 text-muted">This device is new, so the library sent a six-digit code to {demoUser.email}.</p>
+      <div className="mt-6 border border-dashed border-line bg-ink p-3 text-sm">
+        <p className="text-sm font-semibold">Pretend inbox</p>
+        <p className="mt-1">Your Acme sign-in code is <span className="pixel mt-1 block text-3xl">{code}</span></p>
       </div>
       <form onSubmit={handle} className="mt-6">
         <CodeInput value={value} onChange={setValue} />
-        <label className="mt-4 flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} className="accent-current" />
+        <label className="mt-4 flex min-h-11 items-center gap-3 text-muted">
+          <input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} className="h-5 w-5 accent-current" />
           Trust this device for 30 days
         </label>
-        {error ? <p role="alert" className="mt-3 text-sm text-red-500">{error}</p> : null}
+        {error ? <p role="alert" className="mt-3 text-sm text-one">{error}</p> : null}
         <button type="submit" disabled={value.length !== 6 || pending} className={buttonClass("solid", "md", "mt-6 w-full")}>
           {pending ? "Checking…" : "Verify code"}
         </button>

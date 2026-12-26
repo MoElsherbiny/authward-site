@@ -25,14 +25,14 @@ export function Toc({ items, label = "On this page" }: { items: TocItem[]; label
 
   return (
     <nav aria-label={label} className="text-sm">
-      <p className="mb-3 text-[11px] uppercase tracking-wider text-subtle">{label}</p>
-      <ul className="space-y-2 border-s border-line">
+      <p className="mb-3 font-semibold">{label}</p>
+      <ul className="space-y-2">
         {items.map((item) => (
           <li key={item.id}>
             <a
               href={`#${item.id}`}
               aria-current={item.id === active ? "location" : undefined}
-              className={`-ms-px block border-s border-transparent text-muted transition-colors hover:text-fg aria-[current=location]:border-fg aria-[current=location]:text-fg ${item.depth === 3 ? "ps-6" : "ps-3"}`}
+              className={`block leading-snug text-muted transition-colors hover:text-fg aria-[current=location]:text-zero ${item.depth === 3 ? "ps-4" : ""}`}
             >
               {item.text}
             </a>

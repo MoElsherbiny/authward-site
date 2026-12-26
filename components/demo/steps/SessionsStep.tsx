@@ -32,24 +32,24 @@ export function SessionsStep({ engine, device, trusted, onSignOut }: Props) {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">Welcome back, {demoUser.name}</h2>
-          <p className="text-sm text-muted">Signed in as {demoUser.email}</p>
+          <h2 className="pixel text-3xl sm:text-4xl">Welcome back, {demoUser.name}</h2>
+          <p className="mt-2 text-muted">Signed in as {demoUser.email}</p>
         </div>
         <button type="button" onClick={onSignOut} className={buttonClass("ghost", "sm")}>Sign out</button>
       </div>
-      <p className="mt-8 text-[11px] uppercase tracking-wider text-subtle">Active sessions, from listSessions</p>
-      <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-ink">
+      <p className="mt-8 text-sm font-semibold">Active sessions, from listSessions</p>
+      <ul className="mt-3 divide-y divide-line border border-line bg-ink">
         {sessions === null ? <li className="px-4 py-3 text-sm text-subtle">Loading sessions…</li> : null}
         {sessions?.map((s) => (
           <li key={s.id} className="flex items-center justify-between px-4 py-3 text-sm">
             <span>
               {s.device} <span className="text-subtle">· {s.place}</span>
-              {s.current && trusted ? <span className="ms-2 rounded-full border border-emerald-500/40 px-2 py-0.5 text-[10px] text-emerald-500">trusted</span> : null}
+              {s.current && trusted ? <span className="ms-2 text-zero">trusted</span> : null}
             </span>
             {s.current ? (
-              <span className="text-xs text-subtle">this device</span>
+              <span className="text-sm text-subtle">this device</span>
             ) : (
-              <button type="button" onClick={() => void revoke(s.id)} className={buttonClass("danger", "sm", "-me-2 text-xs")}>Revoke</button>
+              <button type="button" onClick={() => void revoke(s.id)} className={buttonClass("danger", "sm", "-me-3")}>Revoke</button>
             )}
           </li>
         ))}

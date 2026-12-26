@@ -18,5 +18,7 @@ export async function highlight(code: string, lang: Lang): Promise<string> {
     lang: lang === "txt" ? "text" : lang,
     themes: { light: "github-light-default", dark: "vesper" },
     defaultColor: false,
+    // Vesper draws comments too faint to read on the dark ground.
+    colorReplacements: { vesper: { "#8b8b8b94": "#8f9ab0" } },
   });
 }

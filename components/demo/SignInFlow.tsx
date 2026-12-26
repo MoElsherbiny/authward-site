@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { PlaygroundEvent } from "@/lib/playground/authward";
 import { describe, readingOf, type LogEntry, type Reading, type Step } from "@/lib/demo/flow";
 import { Engine } from "@/lib/demo/engine";
+import { showVerdict } from "@/lib/battle/client";
 import { scenarios } from "@/lib/demo/scenarios";
 import { ScenarioPicker } from "./ScenarioPicker";
 import { FlowProgress } from "./FlowProgress";
@@ -63,6 +64,12 @@ export function SignInFlow() {
     };
   }, [run, onEvent]);
 
+  // The background takes the side the library takes.
+  useEffect(() => {
+    showVerdict(step === "sessions" ? "allow" : step === "blocked" ? "block" : "challenge");
+  }, [step]);
+  useEffect(() => () => showVerdict("challenge"), []);
+
   function reset() {
     setStep("sign-in");
     setLog([]);
@@ -104,13 +111,13 @@ export function SignInFlow() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <ScenarioPicker active={scenarioId} disabled={step !== "sign-in"} onPick={setScenarioId} />
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <div className="relative overflow-hidden rounded-xl border border-line bg-panel p-6 sm:p-8">
+      <div className="grid lg:grid-cols-[1.2fr_1fr] lg:items-stretch">
+        <div className="relative border border-line bg-panel p-5 max-lg:border-b-0 sm:p-8 lg:min-h-[36rem] lg:border-e-0">
           <FlowProgress step={step} />
           <AnimatePresence mode="wait">
-            <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }} className="mt-8">
+            <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }} className="mt-12">
               {step === "sign-in" ? <SignInStep key={run} onSubmit={submitPassword} /> : null}
               {step === "checking" ? <CheckingStep scenario={scenario} /> : null}
               {step === "code" ? <CodeStep code={code} onSubmit={submitCode} /> : null}

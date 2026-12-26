@@ -30,7 +30,7 @@ export function SearchResults({ listboxId, results, query, active, scrollTick, l
   const hasQuery = query.trim().length > 0;
 
   return (
-    <ul id={listboxId} role="listbox" aria-label="Search results" className="max-h-96 overflow-y-auto p-2">
+    <ul id={listboxId} role="listbox" aria-label="Search results" className="max-h-[55vh] overflow-y-auto">
       {results.map((item, i) => {
         const isSelected = i === active;
         const snippet = hasQuery ? extractSnippet(item.text, query) : "";
@@ -43,18 +43,18 @@ export function SearchResults({ listboxId, results, query, active, scrollTick, l
             aria-selected={isSelected}
             onClick={() => onPick(item)}
             onMouseEnter={() => onHover(i)}
-            className={`cursor-pointer rounded-md px-3 py-2.5 transition-colors ${isSelected ? "bg-fg/[0.08]" : "hover:bg-fg/[0.04]"}`}
+            className={`cursor-pointer border-b border-line px-4 py-3 last:border-b-0 ${isSelected ? "bg-raised" : ""}`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-fg">
-                {item.parent ? <span aria-hidden className="text-xs text-subtle">#</span> : null}
+              <span className="flex min-w-0 items-center gap-1.5 font-medium text-fg">
+                {item.parent ? <span aria-hidden className="text-zero">#</span> : null}
                 <span className="truncate">{item.title}</span>
               </span>
-              <span className="shrink-0 text-[11px] text-subtle">
+              <span className="shrink-0 text-[13px] text-subtle">
                 {item.parent ? `${item.section} · ${item.parent}` : item.section}
               </span>
             </div>
-            {snippet ? <p className="mt-1 line-clamp-1 text-xs text-muted">{snippet}</p> : null}
+            {snippet ? <p className="mt-1 line-clamp-1 text-sm text-muted">{snippet}</p> : null}
           </li>
         );
       })}

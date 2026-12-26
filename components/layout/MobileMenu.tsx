@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
+import { iconButton } from "@/components/ui/buttonStyles";
 import { Icon } from "@/components/ui/Icon";
 import type { NavLink } from "@/lib/site";
 
@@ -64,7 +65,7 @@ export function MobileMenu({ links, groups }: { links: NavLink[]; groups: Group[
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label={open ? "Close menu" : "Open menu"}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line text-muted transition-colors hover:text-fg"
+        className={iconButton}
       >
         <Icon name={open ? "close" : "menu"} />
       </button>
@@ -76,31 +77,31 @@ export function MobileMenu({ links, groups }: { links: NavLink[]; groups: Group[
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-line bg-ink px-6 py-6"
+            className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-ink px-5 py-6"
           >
-            <ul className="space-y-1 border-b border-line pb-5 md:hidden">
+            <ul className="border-b border-line pb-5">
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="block py-2 text-lg font-medium">{link.title}</Link>
+                  <Link href={link.href} className="pixel block py-2 text-4xl">{link.title}</Link>
                 </li>
               ))}
             </ul>
-            <div className="divide-y divide-line md:mt-0 mt-2">
+            <div className="divide-y divide-line mt-2">
               {groups.map((group, idx) => {
                 const isOpen = Boolean(expanded[group.title]);
                 const panelId = `${baseId}-group-${idx}`;
                 return (
-                  <div key={group.title} className="py-3">
+                  <div key={group.title} className="py-1">
                     <button
                       type="button"
                       onClick={() => toggleGroup(group.title)}
                       aria-expanded={isOpen}
                       aria-controls={panelId}
-                      className="flex w-full items-center justify-between gap-2 py-1 text-left text-xs uppercase tracking-wider text-subtle transition-colors hover:text-fg"
+                      className="flex w-full items-center justify-between gap-2 min-h-11 text-start font-medium transition-colors hover:text-zero"
                     >
                       <span>{group.title}</span>
                       <span className="flex items-center gap-2">
-                        <span className="text-[11px] tabular-nums">{group.links.length}</span>
+                        <span className="text-sm tabular-nums text-subtle">{group.links.length}</span>
                         <svg
                           viewBox="0 0 24 24"
                           aria-hidden
@@ -114,13 +115,13 @@ export function MobileMenu({ links, groups }: { links: NavLink[]; groups: Group[
                       </span>
                     </button>
                     {isOpen ? (
-                      <ul id={panelId} className="mt-2 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                      <ul id={panelId} className="mb-3 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                         {group.links.map((link) => (
                           <li key={link.href}>
                             <Link
                               href={link.href}
                               aria-current={pathname === link.href ? "page" : undefined}
-                              className="block py-1.5 text-sm text-muted transition-colors hover:text-fg aria-[current=page]:font-medium aria-[current=page]:text-fg"
+                              className="flex min-h-11 items-center text-muted transition-colors hover:text-fg aria-[current=page]:font-medium aria-[current=page]:text-zero"
                             >
                               {link.title}
                             </Link>

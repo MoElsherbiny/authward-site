@@ -6,16 +6,18 @@ type Props = {
   description: string;
   markdown: string;
   copyLabel?: string;
+  /** The first docs page gets the largest title. */
+  lead?: boolean;
 };
 
-export function DocHeader({ section, title, description, markdown, copyLabel = "Copy page as Markdown" }: Props) {
+export function DocHeader({ section, title, description, markdown, copyLabel = "Copy page as Markdown", lead = false }: Props) {
   return (
-    <header className="mb-8 border-b border-line pb-6">
-      {section ? <p className="text-xs uppercase tracking-wider text-subtle">{section}</p> : null}
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-      <p className="mt-3 text-lg text-muted">{description}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1 rounded-md border border-line ps-3 text-xs text-subtle">
+    <header className="mb-10">
+      {section ? <p className="text-zero">{section}</p> : null}
+      <h1 className={`pixel mt-3 [overflow-wrap:anywhere] ${lead ? "text-display" : "text-title"}`}>{title}</h1>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-b-2 border-fg pb-6">
+        <p className="max-w-[52ch] text-pretty text-lead leading-normal text-muted">{description}</p>
+        <div className="-mb-2 inline-flex items-center text-sm text-muted">
           {copyLabel}
           <CopyButton value={markdown} label={copyLabel} />
         </div>

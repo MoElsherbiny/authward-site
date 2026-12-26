@@ -1,19 +1,18 @@
 import { faqs } from "@/lib/content/landing";
-import { SectionHeading } from "./SectionHeading";
 
 export function Faq() {
   return (
-    <section className="border-b border-line">
-      <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:py-24 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-        <SectionHeading eyebrow="FAQ" title="Questions people ask" body="Short answers before you start." />
-        <div className="divide-y divide-line border-y border-line">
+    <section className="border-t border-line bg-panel">
+      <div className="shell grid gap-x-8 gap-y-10 py-24 lg:grid-cols-12 lg:py-28">
+        <h2 className="pixel text-title lg:col-span-4">Questions people ask</h2>
+        <div className="border-b border-line lg:col-span-8">
           {faqs.map((item) => (
-            <details key={item.q} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium transition-colors hover:text-fg/80 [&::-webkit-details-marker]:hidden">
+            <details key={item.q} className="group border-t border-line">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-xl font-medium transition-colors hover:text-zero [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <span aria-hidden className="text-subtle transition-transform group-open:rotate-45">+</span>
+                <span aria-hidden className="pixel shrink-0 text-3xl text-zero transition-transform duration-200 group-open:rotate-45">+</span>
               </summary>
-              <p className="max-w-[65ch] pb-4 text-pretty text-sm leading-6 text-muted">{item.a}</p>
+              <p className="max-w-[62ch] text-pretty pb-7 text-[17px] leading-7 text-muted">{item.a}</p>
             </details>
           ))}
         </div>

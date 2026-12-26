@@ -8,14 +8,14 @@ export function Field({ label, type, value, onChange, autoComplete }: Props) {
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm">{label}</label>
+      <label htmlFor={id} className="mb-2 block font-medium">{label}</label>
       <input
         id={id}
         type={type}
         value={value}
         autoComplete={autoComplete}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-line bg-ink px-3 py-2 text-sm outline-none transition focus:border-fg/40 focus:ring-2 focus:ring-fg/10"
+        className="h-12 w-full border border-fg/40 bg-ink px-4 text-base"
       />
     </div>
   );

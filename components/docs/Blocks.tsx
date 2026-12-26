@@ -26,7 +26,7 @@ function BlockView({ block }: { block: Block }) {
     case "gallery": return <Gallery group={block.group} />;
     case "table":
       return (
-        <div className="my-6 overflow-x-auto rounded-lg border border-line">
+        <div className="my-6 overflow-x-auto border border-line">
           <table>
             <thead><tr>{block.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
             <tbody>

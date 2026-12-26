@@ -1,22 +1,31 @@
 "use client";
 
 import { motion } from "motion/react";
+import { blockAt, challengeAt, verdictOf } from "@/lib/content/risk";
+
+const fill = { allow: "bg-zero", challenge: "bg-fg", block: "bg-one" } as const;
 
 export function RiskMeter({ score }: { score: number }) {
   return (
     <div>
-      <div className="flex justify-between text-xs text-subtle">
-        <span>Risk score</span>
-        <span>{score} / 100</span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-fg/10" role="meter" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label="Risk score">
+      <p className="flex items-baseline justify-between gap-4 text-[13px] text-subtle">
+        Risk score
+        <span className="pixel text-5xl tabular-nums text-fg">{score}</span>
+      </p>
+      <div className="relative mt-3 h-3 bg-raised" role="meter" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label="Risk score">
         <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-subtle to-fg"
-          initial={{ width: 0 }}
-          animate={{ width: `${score}%` }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className={`h-full origin-left ${fill[verdictOf(score)]}`}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: score / 100 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         />
+        <span aria-hidden className="absolute -bottom-1 -top-1 w-0.5 bg-fg" style={{ left: `${challengeAt}%` }} />
+        <span aria-hidden className="absolute -bottom-1 -top-1 w-0.5 bg-fg" style={{ left: `${blockAt}%` }} />
       </div>
+      <p className="relative mt-2 h-5 text-[13px] text-subtle">
+        <span className="absolute" style={{ insetInlineStart: `${challengeAt}%` }}>{challengeAt} asks</span>
+        <span className="absolute" style={{ insetInlineStart: `${blockAt}%` }}>{blockAt} blocks</span>
+      </p>
     </div>
   );
 }

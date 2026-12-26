@@ -2,7 +2,9 @@ import { Logo } from "./Logo";
 import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
 import { MobileMenu } from "./MobileMenu";
+import { PauseButton } from "@/components/battle/PauseButton";
 import { SearchDialog } from "@/components/search/SearchDialog";
+import { iconButton } from "@/components/ui/buttonStyles";
 import { Icon } from "@/components/ui/Icon";
 import { docHref, docSections } from "@/lib/docs/registry";
 import { featuredSearchItems } from "@/lib/search-index";
@@ -17,23 +19,18 @@ const initialSearchItems = featuredSearchItems();
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-ink/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-6">
+    <header className="sticky top-0 z-30 border-b border-line bg-ink">
+      <div className="shell flex h-16 items-center gap-2 sm:gap-8">
         <Logo />
-        <nav aria-label="Main" className="ml-4 flex-1">
+        <nav aria-label="Main">
           <NavLinks links={mainNav} />
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="-me-3 ms-auto flex items-center">
           <SearchDialog initialItems={initialSearchItems} />
-          <a
-            href={site.github}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Authward on GitHub"
-            className="hidden h-8 w-8 items-center justify-center rounded-md border border-line text-muted hover:text-fg sm:inline-flex"
-          >
+          <a href={site.github} target="_blank" rel="noreferrer" aria-label="Authward on GitHub" className={`${iconButton} max-sm:hidden`}>
             <Icon name="github" />
           </a>
+          <PauseButton />
           <ThemeToggle />
           <MobileMenu links={mainNav} groups={mobileGroups} />
         </div>

@@ -26,7 +26,7 @@ export function CodeInput({ value, onChange }: Props) {
         {digits.map((d, i) => (
           <span
             key={i}
-            className={`flex h-12 w-11 items-center justify-center rounded-md border bg-ink font-mono text-lg transition ${i === Math.min(value.length, 5) ? "border-fg/30 group-focus-within:border-fg/60 shadow-[0_0_14px_-4px_var(--glow)]" : "border-line"}`}
+            className={`flex h-14 w-12 min-w-0 items-center justify-center border-b-4 bg-ink pixel text-3xl transition-colors ${i === Math.min(value.length, 5) ? "border-fg/40 group-focus-within:border-zero" : "border-line"}`}
           >
             {d}
           </span>

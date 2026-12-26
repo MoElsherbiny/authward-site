@@ -2,11 +2,11 @@
 /* Shiki renders both themes; the class on <html> picks one. */
 .code-html pre {
   margin: 0;
-  padding: 1rem;
+  padding: 1.125rem 1.25rem;
   overflow-x: auto;
   background: transparent !important;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6rem;
 }
 .code-html code { counter-reset: line; }
