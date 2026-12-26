@@ -21,7 +21,18 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-ink">
       <div className="shell flex h-16 items-center gap-2 sm:gap-8">
-        <Logo />
+        <div className="flex items-center gap-2.5">
+          <Logo />
+          <a
+            href={site.releaseNotes}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Version ${site.version}, release notes`}
+            className="inline-flex min-h-10 items-center font-mono text-[13px] text-subtle transition-colors hover:text-fg"
+          >
+            v{site.version}
+          </a>
+        </div>
         <nav aria-label="Main">
           <NavLinks links={mainNav} />
         </nav>

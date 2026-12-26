@@ -16,6 +16,10 @@ export function Footer() {
         <div className="col-span-2 md:col-span-5">
           <Logo />
           <p className="mt-2 max-w-xs text-pretty text-[15px] leading-7 text-muted">{site.tagline}</p>
+          <p className="mt-2 flex flex-wrap gap-x-5 text-[15px]">
+            <a href={site.releaseNotes} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-muted transition-colors hover:text-fg">Release notes for {site.version}</a>
+            <a href={site.npm} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-muted transition-colors hover:text-fg">Packages on npm</a>
+          </p>
         </div>
         {columns.map((col, i) => (
           <div key={col.title} className={i === 2 ? "md:col-span-3" : "md:col-span-2"}>

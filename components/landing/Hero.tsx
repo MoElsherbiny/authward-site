@@ -6,6 +6,7 @@ import { usePaused } from "@/components/battle/useBattle";
 import { Button } from "@/components/ui/Button";
 import { useDirector, type Mood } from "@/components/war/useDirector";
 import { WarField } from "@/components/war/WarField";
+import { site } from "@/lib/site";
 import type { War } from "@/lib/war";
 import { BrandStrip } from "./BrandStrip";
 import { SignInConsole } from "./SignInConsole";
@@ -45,6 +46,15 @@ export function Hero() {
       <WarField stage={stage} center={center} running={running} onReady={setWar} />
       <div ref={stage} className="shell relative grid flex-1 items-center gap-y-10 py-12 lg:grid-cols-12 lg:gap-x-6 lg:py-8">
         <div data-war="0.1" className="lg:col-span-5">
+          <a
+            href={site.releaseNotes}
+            target="_blank"
+            rel="noreferrer"
+            className="mb-4 inline-flex min-h-10 items-center gap-2 text-[15px] text-muted transition-colors hover:text-fg"
+          >
+            <span aria-hidden className="h-2 w-2 bg-zero" />
+            <span><span className="font-semibold text-fg">Authward {site.version}</span> is on npm. Release notes</span>
+          </a>
           <h1 className="heading text-display">Auth that checks who is signing in</h1>
           <p className="mt-6 max-w-[42ch] text-pretty text-lead leading-[1.6] text-muted">
             A right password is not the right person. Authward scores every sign-in, asks for a code when one looks unusual, and keeps users in your own database.

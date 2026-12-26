@@ -12,6 +12,7 @@ export function llmsIndex(): string {
   const intro = [
     "# Authward",
     "> A TypeScript authentication library that runs on Node, Bun, Deno and Cloudflare Workers. Users live in your own database, with plugins for two-factor, passkeys, organizations, enterprise SSO, API keys and more.",
+    `Current version: ${site.version}. Release notes: ${site.releaseNotes}`,
     `The whole documentation as one Markdown file: ${SITE_URL}/llms-full.txt`,
   ];
   const sections = docSections.map(
