@@ -4,54 +4,36 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Two grounds, day and night. Zero is the calm side, one is the suspicious side.
-   .ground-invert puts a section on the other ground. */
-:root,
-.dark .ground-invert {
-  --ink: #f4f6fa;
-  --panel: #ffffff;
-  --raised: #e6eaf2;
-  --line: rgba(20, 30, 50, 0.18);
-  --fg: #0a0e17;
-  --muted: #465066;
-  --subtle: #566077;
+/* Neutral grounds, day and night. Zero is the calm side, one is the suspicious side. */
+:root {
+  --ink: #ffffff;
+  --panel: #fafafa;
+  --raised: #f0f0f0;
+  --line: rgba(0, 0, 0, 0.12);
+  --fg: #171717;
+  --muted: #4d4d4d;
+  --subtle: #666666;
   --zero: #0f5fc2;
   --one: #c4262e;
-  --thumb: rgba(20, 30, 50, 0.24);
-  --thumb-hover: rgba(20, 30, 50, 0.4);
+  --thumb: rgba(0, 0, 0, 0.22);
+  --thumb-hover: rgba(0, 0, 0, 0.4);
   color-scheme: light;
 }
 
-.dark,
-:root:not(.dark) .ground-invert {
-  --ink: #05070c;
-  --panel: #0b0e15;
-  --raised: #141925;
-  --line: rgba(180, 190, 210, 0.18);
-  --fg: #eef1f7;
-  --muted: #b4bed2;
-  --subtle: #8f9ab0;
+.dark {
+  --ink: #000000;
+  --panel: #0a0a0a;
+  --raised: #1a1a1a;
+  --line: rgba(255, 255, 255, 0.15);
+  --fg: #ededed;
+  --muted: #a6a6a6;
+  --subtle: #8f8f8f;
   --zero: #63aaff;
   --one: #ff787a;
-  --thumb: rgba(180, 190, 210, 0.22);
-  --thumb-hover: rgba(180, 190, 210, 0.4);
+  --thumb: rgba(255, 255, 255, 0.22);
+  --thumb-hover: rgba(255, 255, 255, 0.4);
   color-scheme: dark;
 }
-
-/* The two bits as full grounds. The same in both themes. */
-.ground-zero,
-.ground-one {
-  --ink: #63aaff;
-  --panel: #63aaff;
-  --raised: rgba(5, 7, 12, 0.1);
-  --line: rgba(5, 7, 12, 0.32);
-  --fg: #05070c;
-  --muted: #111a29;
-  --subtle: #17243a;
-  --zero: #05070c;
-  --one: #05070c;
-}
-.ground-one { --ink: #ff787a; --panel: #ff787a; --muted: #2a0f12; --subtle: #36151a; }
 
 @theme inline {
   --color-ink: var(--ink);
@@ -63,21 +45,16 @@
   --color-subtle: var(--subtle);
   --color-zero: var(--zero);
   --color-one: var(--one);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-cairo), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @theme {
-  /* Square corners everywhere: the site is drawn on a bit grid. */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --text-display: clamp(2.375rem, 0.6rem + 6.2vw, 5.75rem);
-  --text-title: clamp(2rem, 1rem + 3.6vw, 4rem);
-  --text-lead: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  --text-display: clamp(2.75rem, 1.4rem + 3.6vw, 4.5rem);
+  --text-title: clamp(2rem, 1.3rem + 2.2vw, 3.25rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-fold: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 html {
@@ -96,20 +73,19 @@ body { color: var(--fg); }
   :focus-visible { outline: 2px solid var(--zero); outline-offset: 3px; }
 }
 
-@utility pixel {
-  font-family: var(--font-pixel);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1;
+@utility heading {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
   text-wrap: balance;
 }
 
-/* The page gutter, and the clear column between the two battle fields. */
+/* The page grid, and a narrower column for pages with the battle in their margins. */
 @utility shell {
   width: 100%;
-  max-width: 82rem;
+  max-width: 84rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  padding-inline: clamp(1.25rem, 4vw, 1.5rem);
 }
 @utility clear-shell {
   width: 100%;
@@ -124,11 +100,51 @@ body { color: var(--fg); }
 .bit > span > span { display: block; height: 1em; }
 .bit[data-on="true"] > span { transform: translateY(-1em); }
 
+/* A line of the sign-in panel arriving. */
+.scene-in { animation: scene-in 380ms var(--ease-arrive); }
+@keyframes scene-in { from { opacity: 0; transform: translateY(0.4em); } }
+
+/* Content that opens to its own height. */
+.collapse-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 300ms var(--ease-fold), opacity 220ms ease, visibility 0s 300ms;
+}
+.collapse-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.collapse-panel > div { min-height: 0; overflow: hidden; }
+/* The clipped edge would cut off an outline drawn outside the link. */
+.collapse-panel :focus-visible { outline-offset: -2px; }
+
+/* The same motion for native <details>, in browsers that can animate it. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item { interpolate-size: allow-keywords; }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 300ms var(--ease-fold), opacity 220ms ease, content-visibility 300ms allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* A row of four equal copies that slides by one copy, then starts again unseen. */
+.marquee { animation: marquee 60s linear infinite; will-change: transform; }
+.marquee-row:hover > .marquee,
+.marquee-row:focus-within > .marquee { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-25%); } }
+
 /* Thin, theme-aware scrollbars that stay easy to grab. */
 * { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--thumb); }
+::-webkit-scrollbar-thumb { background: var(--thumb); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--thumb-hover); }
 ::-webkit-scrollbar-corner { background: transparent; }
 

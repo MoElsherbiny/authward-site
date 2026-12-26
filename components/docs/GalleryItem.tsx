@@ -49,10 +49,10 @@ export function GalleryItem({ id, title, html, code }: Props) {
   }, [measure, mode]);
 
   return (
-    <section id={`screen-${id}`} className="my-8 scroll-mt-24 overflow-hidden border border-line bg-panel">
+    <section id={`screen-${id}`} className="my-8 scroll-mt-24 overflow-hidden rounded-xl border border-line bg-panel">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <h3 className="m-0! text-base font-semibold text-fg">{title}</h3>
-        <div role="group" aria-label={`${title} preview style`} className="flex border border-line">
+        <div role="group" aria-label={`${title} preview style`} className="flex overflow-hidden rounded-md border border-line">
           {galleryModes.map((item) => (
             <button
               key={item.id}

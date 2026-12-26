@@ -11,7 +11,7 @@ export default function DemoPage() {
       <div className="clear-shell pb-24 pt-6 min-[1208px]:pt-14">
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <h1 className="pixel text-display">Walk through a <span className="whitespace-nowrap">sign-in</span></h1>
+            <h1 className="heading text-display">Walk through a <span className="whitespace-nowrap">sign-in</span></h1>
             <p className="mt-5 text-lead leading-normal text-muted">Pick a case, sign in, and watch what the server decides at each step.</p>
           </div>
           <p className="text-pretty text-[15px] leading-7 text-muted lg:col-span-5">

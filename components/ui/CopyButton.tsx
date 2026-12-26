@@ -55,7 +55,7 @@ export function CopyButton({ value, label = "Copy code", className = "" }: Props
       onClick={copy}
       aria-label={copied ? "Copied" : label}
       title={copied ? "Copied" : label}
-      className={`inline-flex h-10 w-10 items-center justify-center text-subtle transition-colors hover:bg-raised hover:text-fg ${className}`}
+      className={`inline-flex h-10 w-10 items-center justify-center rounded-md text-subtle transition-colors hover:bg-raised hover:text-fg ${className}`}
     >
       <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-none stroke-current" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         {copied ? <path d="m5 12 5 5L20 7" /> : <path d="M9 9h10v10H9zM5 15V5h10" />}

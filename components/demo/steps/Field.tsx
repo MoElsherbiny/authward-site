@@ -15,7 +15,7 @@ export function Field({ label, type, value, onChange, autoComplete }: Props) {
         value={value}
         autoComplete={autoComplete}
         onChange={(e) => onChange(e.target.value)}
-        className="h-12 w-full border border-fg/40 bg-ink px-4 text-base"
+        className="h-12 w-full rounded-md border border-fg/40 bg-ink px-4 text-base"
       />
     </div>
   );

@@ -18,7 +18,7 @@ type Props = { scenario: Scenario; reading: Reading | null; failures: number; en
 export function EventLog({ scenario, reading, failures, entries }: Props) {
   const device = reading ? (reading.newDevice ? "First time seen" : "Seen before") : "Not checked yet";
   return (
-    <aside aria-label="What the server sees" className="border border-line bg-ink p-6 sm:p-8">
+    <aside aria-label="What the server sees" className="rounded-b-xl border border-line bg-ink p-6 lg:rounded-s-none lg:rounded-e-xl sm:p-8">
       <h2 className="text-xl font-semibold">What the server sees</h2>
       <dl className="mt-6 grid grid-cols-3 gap-3 text-sm">
         <div><dt className="text-[13px] text-subtle">Device</dt><dd className="mt-1">{device}</dd></div>

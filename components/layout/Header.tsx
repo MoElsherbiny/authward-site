@@ -2,8 +2,8 @@ import { Logo } from "./Logo";
 import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
 import { MobileMenu } from "./MobileMenu";
-import { PauseButton } from "@/components/battle/PauseButton";
 import { SearchDialog } from "@/components/search/SearchDialog";
+import { Button } from "@/components/ui/Button";
 import { iconButton } from "@/components/ui/buttonStyles";
 import { Icon } from "@/components/ui/Icon";
 import { docHref, docSections } from "@/lib/docs/registry";
@@ -25,13 +25,13 @@ export function Header() {
         <nav aria-label="Main">
           <NavLinks links={mainNav} />
         </nav>
-        <div className="-me-3 ms-auto flex items-center">
+        <div className="max-lg:-me-3 ms-auto flex items-center">
           <SearchDialog initialItems={initialSearchItems} />
           <a href={site.github} target="_blank" rel="noreferrer" aria-label="Authward on GitHub" className={`${iconButton} max-sm:hidden`}>
             <Icon name="github" />
           </a>
-          <PauseButton />
           <ThemeToggle />
+          <div className="ms-2 max-lg:hidden"><Button href="/docs/installation" size="sm">Get started</Button></div>
           <MobileMenu links={mainNav} groups={mobileGroups} />
         </div>
       </div>

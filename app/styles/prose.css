@@ -5,12 +5,10 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  margin-top: 3.5rem;
-  margin-bottom: 1rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+  margin-top: 3.25rem;
+  margin-bottom: 0.75rem;
 }
-.prose-doc > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.prose-doc > h2:first-child { margin-top: 0; }
 .prose-doc h3 { font-size: 1.125rem; font-weight: 600; margin-top: 1.75rem; margin-bottom: 0.5rem; }
 .prose-doc p { color: color-mix(in oklab, var(--fg) 82%, transparent); line-height: 1.75; margin-bottom: 1rem; }
 .prose-doc ul { list-style: disc; padding-inline-start: 1.25rem; margin-bottom: 1rem; color: color-mix(in oklab, var(--fg) 82%, transparent); }
@@ -25,6 +23,7 @@
   font-size: 0.85em;
   background: var(--raised);
   padding: 0.15rem 0.35rem;
+  border-radius: 5px;
 }
 .prose-doc table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
 .prose-doc th { text-align: start; font-weight: 600; background: var(--raised); padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); }

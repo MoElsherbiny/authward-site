@@ -21,7 +21,7 @@ export function SignInStep({ onSubmit }: { onSubmit: (email: string, password: s
 
   return (
     <form onSubmit={handle} noValidate className="mx-auto max-w-sm">
-      <h2 className="pixel text-3xl sm:text-4xl">Sign in to Acme</h2>
+      <h2 className="heading text-3xl sm:text-4xl">Sign in to Acme</h2>
       <p className="mt-3 text-muted">A sample app running Authward in this page.</p>
       <div className="mt-6 space-y-4">
         <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="off" />
@@ -31,7 +31,7 @@ export function SignInStep({ onSubmit }: { onSubmit: (email: string, password: s
       <button type="submit" disabled={pending} className={buttonClass("solid", "md", "mt-6 w-full")}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
-      <p className="mt-4 border border-dashed border-line px-3 py-2 text-sm text-subtle">
+      <p className="mt-4 rounded-md border border-dashed border-line px-3 py-2 text-sm text-subtle">
         Demo details: {demoUser.email} / {demoUser.password}
       </p>
     </form>

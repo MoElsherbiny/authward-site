@@ -10,9 +10,9 @@ export function RiskMeter({ score }: { score: number }) {
     <div>
       <p className="flex items-baseline justify-between gap-4 text-[13px] text-subtle">
         Risk score
-        <span className="pixel text-5xl tabular-nums text-fg">{score}</span>
+        <span className="heading text-5xl tabular-nums text-fg">{score}</span>
       </p>
-      <div className="relative mt-3 h-3 bg-raised" role="meter" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label="Risk score">
+      <div className="relative mt-3 h-2 bg-raised" role="meter" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label="Risk score">
         <motion.div
           className={`h-full origin-left ${fill[verdictOf(score)]}`}
           initial={{ scaleX: 0 }}

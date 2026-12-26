@@ -1,25 +1,23 @@
-import { Fragment } from "react";
 import Link from "next/link";
 import { backends } from "@/lib/content/landing";
 
 export function Backends() {
   return (
-    <section>
-      <div className="clear-shell py-24 lg:py-32">
-        <h2 className="pixel text-title">Not tied to one backend</h2>
-        <p className="mt-5 max-w-[56ch] text-pretty text-lead leading-normal text-muted">
-          The core never imports a database or a framework. Pick an adapter for your data and an integration for your runtime, and swap either later.
-        </p>
-        <dl className="mt-14 border-b border-line">
+    <section className="border-t border-line">
+      <div className="shell grid gap-x-6 gap-y-10 py-20 lg:grid-cols-12 lg:py-28">
+        <div className="lg:col-span-5">
+          <h2 className="heading text-title">Not tied to one backend</h2>
+          <p className="mt-5 max-w-[42ch] text-pretty text-lead leading-[1.6] text-muted">
+            The core never imports a database or a framework. Pick an adapter for your data and an integration for your runtime, and swap either later.
+          </p>
+        </div>
+        <dl className="lg:col-span-7">
           {backends.map((row) => (
-            <div key={row.kind} className="grid gap-x-8 gap-y-1 border-t border-line py-5 sm:grid-cols-[9rem_1fr] sm:items-baseline">
-              <dt className="text-muted">{row.kind}</dt>
-              <dd className="text-[clamp(1.375rem,1rem+1.5vw,2.25rem)] font-medium leading-[1.5] tracking-tight">
-                {row.names.map(([name, href], i) => (
-                  <Fragment key={name}>
-                    {i > 0 ? <span className="text-subtle">, </span> : null}
-                    <Link href={href} className="decoration-zero decoration-2 underline-offset-4 transition-colors hover:text-zero hover:underline">{name}</Link>
-                  </Fragment>
+            <div key={row.kind} className="grid gap-x-6 gap-y-2 border-t border-line py-4 last:border-b sm:grid-cols-[8rem_1fr] sm:items-center">
+              <dt className="text-[15px] text-subtle">{row.kind}</dt>
+              <dd className="flex flex-wrap gap-x-6">
+                {row.names.map(([name, href]) => (
+                  <Link key={name} href={href} className="inline-flex min-h-11 items-center text-xl font-semibold tracking-tight transition-colors hover:text-muted">{name}</Link>
                 ))}
               </dd>
             </div>

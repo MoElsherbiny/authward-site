@@ -14,12 +14,15 @@ const colors = {
 
 /**
  * The background of every page: zeros and ones fighting in the page margins.
- * Reading pages get a wider clear column and a fainter field.
+ * Reading pages get a fainter field.
  */
 export function BattleField() {
-  const docs = usePathname().startsWith("/docs");
+  const path = usePathname();
+  const docs = path.startsWith("/docs");
   const { resolvedTheme } = useTheme();
-  useBattle({ content: docs ? 1216 : 1080, strength: docs ? 0.6 : 1.45 });
+  const home = path === "/";
+  // The home page has its own battle in the hero, so its margins join in only on large screens.
+  useBattle({ content: home ? 1440 : docs ? 1296 : 1080, strength: docs ? 0.5 : 1.2 });
 
   useEffect(() => {
     const [[zero, one], dust] = colors[resolvedTheme === "light" ? "light" : "dark"];
@@ -27,8 +30,9 @@ export function BattleField() {
   }, [resolvedTheme]);
 
   useEffect(() => {
-    if (docs) showVerdict("challenge");
-  }, [docs]);
+    // The sign-in panel of the home page sets its own.
+    if (!home) showVerdict("challenge");
+  }, [home]);
 
   return null;
 }

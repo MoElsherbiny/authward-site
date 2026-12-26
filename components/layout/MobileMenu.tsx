@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { iconButton } from "@/components/ui/buttonStyles";
+import { Collapse } from "@/components/ui/Collapse";
 import { Icon } from "@/components/ui/Icon";
 import type { NavLink } from "@/lib/site";
 
@@ -82,7 +83,7 @@ export function MobileMenu({ links, groups }: { links: NavLink[]; groups: Group[
             <ul className="border-b border-line pb-5">
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="pixel block py-2 text-4xl">{link.title}</Link>
+                  <Link href={link.href} className="heading block py-2 text-2xl">{link.title}</Link>
                 </li>
               ))}
             </ul>
@@ -105,7 +106,7 @@ export function MobileMenu({ links, groups }: { links: NavLink[]; groups: Group[
                         <svg
                           viewBox="0 0 24 24"
                           aria-hidden
-                          className={`h-3.5 w-3.5 fill-none stroke-current transition-transform duration-150 ${isOpen ? "rotate-90" : ""}`}
+                          className={`h-3.5 w-3.5 fill-none stroke-current transition-transform duration-300 ease-fold ${isOpen ? "rotate-90" : ""}`}
                           strokeWidth={1.8}
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -114,8 +115,8 @@ export function MobileMenu({ links, groups }: { links: NavLink[]; groups: Group[
                         </svg>
                       </span>
                     </button>
-                    {isOpen ? (
-                      <ul id={panelId} className="mb-3 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                    <Collapse id={panelId} open={isOpen}>
+                      <ul className="grid pb-3 grid-cols-1 gap-x-4 sm:grid-cols-2">
                         {group.links.map((link) => (
                           <li key={link.href}>
                             <Link
@@ -128,7 +129,7 @@ export function MobileMenu({ links, groups }: { links: NavLink[]; groups: Group[
                           </li>
                         ))}
                       </ul>
-                    ) : null}
+                    </Collapse>
                   </div>
                 );
               })}

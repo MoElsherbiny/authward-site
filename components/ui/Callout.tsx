@@ -3,15 +3,15 @@ import type { ReactNode } from "react";
 type Tone = "note" | "warn";
 
 const styles: Record<Tone, { label: string; tag: string }> = {
-  note: { label: "Note", tag: "bg-zero" },
-  warn: { label: "Warning", tag: "bg-one" },
+  note: { label: "Note", tag: "text-zero" },
+  warn: { label: "Warning", tag: "text-one" },
 };
 
 export function Callout({ tone = "note", children }: { tone?: Tone; children: ReactNode }) {
   const style = styles[tone];
   return (
-    <div className="my-6 border border-line bg-panel px-5 pb-5 leading-7">
-      <span className={`mb-3 inline-block px-2 text-sm font-semibold text-ink ${style.tag}`}>{style.label}</span>
+    <div className="my-6 rounded-lg border border-line bg-panel px-5 py-4 leading-7">
+      <p className={`mb-1! block text-sm font-semibold ${style.tag}`}>{style.label}</p>
       <div>{children}</div>
     </div>
   );

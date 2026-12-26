@@ -32,7 +32,7 @@ export function Toc({ items, label = "On this page" }: { items: TocItem[]; label
             <a
               href={`#${item.id}`}
               aria-current={item.id === active ? "location" : undefined}
-              className={`block leading-snug text-muted transition-colors hover:text-fg aria-[current=location]:text-zero ${item.depth === 3 ? "ps-4" : ""}`}
+              className={`block leading-snug text-muted transition-colors hover:text-fg aria-[current=location]:font-medium aria-[current=location]:text-fg ${item.depth === 3 ? "ps-4" : ""}`}
             >
               {item.text}
             </a>

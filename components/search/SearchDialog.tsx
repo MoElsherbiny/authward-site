@@ -138,7 +138,7 @@ export function SearchDialog({ initialItems }: { initialItems: SearchEntry[] }) 
         onClick={openDialog}
         onMouseEnter={ensureIndex}
         onFocus={ensureIndex}
-        className="inline-flex h-11 items-center gap-2 px-3.5 max-[359px]:px-2.5 text-sm text-muted transition-colors hover:text-fg md:me-2 md:h-10 md:w-56 md:border md:border-line md:hover:border-fg/50"
+        className="inline-flex h-11 items-center gap-2 px-3.5 max-[359px]:px-2.5 text-sm text-muted transition-colors hover:text-fg md:me-2 md:h-10 md:w-56 md:rounded-md md:border md:border-line md:hover:border-fg/50"
         aria-label="Search the docs"
       >
         <Icon name="search" className="h-4 w-4" />
@@ -160,14 +160,14 @@ export function SearchDialog({ initialItems }: { initialItems: SearchEntry[] }) 
                 role="dialog"
                 aria-modal="true"
                 aria-label="Search the docs"
-                className="w-full max-w-2xl overflow-hidden border border-fg/40 bg-ink"
+                className="w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-ink"
                 initial={{ y: 12, scale: 0.98 }}
                 animate={{ y: 0, scale: 1 }}
                 exit={{ y: 12, scale: 0.98 }}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={onDialogKeyDown}
               >
-                <div className="flex items-center gap-2 border-b-2 border-line px-4 focus-within:border-zero">
+                <div className="flex items-center gap-2 border-b border-line px-4 focus-within:border-fg">
                   <Icon name="search" className="h-4 w-4 shrink-0 text-subtle" />
                   <input
                     ref={inputRef}

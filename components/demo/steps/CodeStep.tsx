@@ -24,11 +24,11 @@ export function CodeStep({ code, onSubmit }: Props) {
 
   return (
     <div className="mx-auto max-w-sm">
-      <h2 className="pixel text-3xl sm:text-4xl">Check your email</h2>
+      <h2 className="heading text-3xl sm:text-4xl">Check your email</h2>
       <p className="mt-3 text-muted">This device is new, so the library sent a six-digit code to {demoUser.email}.</p>
-      <div className="mt-6 border border-dashed border-line bg-ink p-3 text-sm">
+      <div className="mt-6 rounded-md border border-dashed border-line bg-ink p-3 text-sm">
         <p className="text-sm font-semibold">Pretend inbox</p>
-        <p className="mt-1">Your Acme sign-in code is <span className="pixel mt-1 block text-3xl">{code}</span></p>
+        <p className="mt-1">Your Acme sign-in code is <span className="heading mt-1 block text-3xl">{code}</span></p>
       </div>
       <form onSubmit={handle} className="mt-6">
         <CodeInput value={value} onChange={setValue} />

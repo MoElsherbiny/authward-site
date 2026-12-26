@@ -3,8 +3,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Collapse } from "@/components/ui/Collapse";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icons";
+
+/** Longer than the opening transition, so the link is measured where it ends up. */
+const SETTLED = 340;
 
 export type SidebarSection = { title: string; icon: IconName; links: { title: string; href: string }[] };
 
@@ -27,7 +31,6 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
   });
 
   const activeSection = activeSectionTitle(sections, pathname);
-  const activeIsOpen = activeSection ? Boolean(open[activeSection]) : false;
 
   useEffect(() => {
     if (activeSection) {
@@ -35,12 +38,24 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
     }
   }, [activeSection]);
 
+  // Bring the current page into view after a page change only, never when a section is
+  // opened or closed by hand. Only the sidebar scrolls, not the page.
+  const arrived = useRef(false);
   useEffect(() => {
-    const el = activeLinkRef.current;
-    if (!el || !activeIsOpen) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
-  }, [pathname, activeIsOpen]);
+    const first = !arrived.current;
+    const timer = setTimeout(() => {
+      arrived.current = true;
+      const link = activeLinkRef.current;
+      const pane = link?.closest("aside");
+      if (!link || !pane) return;
+      const row = link.getBoundingClientRect();
+      const view = pane.getBoundingClientRect();
+      if (row.top >= view.top + 24 && row.bottom <= view.bottom - 24) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      pane.scrollBy({ top: row.top - view.top - view.height / 3, behavior: first || reduced ? "instant" : "smooth" });
+    }, first ? 0 : SETTLED);
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
   function toggle(title: string) {
     setOpen((prev) => ({ ...prev, [title]: !prev[title] }));
@@ -59,14 +74,14 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
               onClick={() => toggle(section.title)}
               aria-expanded={isOpen}
               aria-controls={listId}
-              className={`flex w-full items-center min-h-10 gap-3 px-3 py-2 text-start font-medium transition-colors hover:bg-raised ${hasCurrent ? "text-fg" : "text-muted hover:text-fg"}`}
+              className={`flex w-full items-center min-h-10 gap-3 rounded-md px-3 py-2 text-start font-medium transition-colors hover:bg-raised ${hasCurrent ? "text-fg" : "text-muted hover:text-fg"}`}
             >
-              <Icon name={section.icon} className={`h-4 w-4 shrink-0 ${hasCurrent ? "text-zero" : "text-subtle"}`} />
+              <Icon name={section.icon} className={`h-4 w-4 shrink-0 ${hasCurrent ? "text-fg" : "text-subtle"}`} />
               <span className="flex-1 leading-snug">{section.title}</span>
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden
-                className={`h-3.5 w-3.5 shrink-0 fill-none stroke-current text-subtle transition-transform duration-150 ${isOpen ? "rotate-90" : ""}`}
+                className={`h-3.5 w-3.5 shrink-0 fill-none stroke-current text-subtle transition-transform duration-300 ease-fold ${isOpen ? "rotate-90" : ""}`}
                 strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -74,8 +89,8 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
                 <path d="m9 6 6 6-6 6" />
               </svg>
             </button>
-            {isOpen ? (
-              <ul id={listId} className="mb-3 mt-1">
+            <Collapse id={listId} open={isOpen}>
+              <ul className="pb-3 pt-1">
                 {section.links.map((link) => {
                   const current = pathname === link.href;
                   return (
@@ -84,7 +99,7 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
                         ref={current ? activeLinkRef : undefined}
                         href={link.href}
                         aria-current={current ? "page" : undefined}
-                        className="block py-1.5 pe-3 ps-10 leading-snug text-muted transition-colors hover:text-fg aria-[current=page]:bg-zero aria-[current=page]:font-medium aria-[current=page]:text-ink"
+                        className="block rounded-md py-1.5 pe-3 ps-10 leading-snug text-muted transition-colors hover:text-fg aria-[current=page]:bg-raised aria-[current=page]:font-medium aria-[current=page]:text-fg"
                       >
                         {link.title}
                       </Link>
@@ -92,7 +107,7 @@ export function Sidebar({ sections }: { sections: SidebarSection[] }) {
                   );
                 })}
               </ul>
-            ) : null}
+            </Collapse>
           </div>
         );
       })}

@@ -8,7 +8,7 @@ export type BattleController = {
   destroy(): void;
 };
 
-type MountOptions = { content?: number; top?: number; strength?: number; speed?: number; host?: HTMLElement };
+type MountOptions = { content?: number; top?: number; strength?: number; speed?: number; host?: HTMLElement; sides?: 1 | 2 };
 
 type BattleApi = {
   mount(options: MountOptions): BattleController;

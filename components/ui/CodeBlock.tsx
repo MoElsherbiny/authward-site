@@ -7,7 +7,7 @@ type Props = CodeSpec & { bare?: boolean; className?: string };
 /** Server-rendered, highlighted code with a copy button. */
 export async function CodeBlock({ code, lang, filename, bare = false, className }: Props) {
   const html = await highlight(code, lang);
-  const frame = bare ? "" : "overflow-hidden border border-line bg-panel";
+  const frame = bare ? "" : "overflow-hidden rounded-lg border border-line bg-panel";
   // A bare block sits inside a frame (tabs), so it adds no outer margin of its own.
   const margin = className ?? (bare ? "" : "my-4");
 

@@ -1,73 +1,49 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { showVerdict } from "@/lib/battle/client";
-import { blockAt, challengeAt, riskSignals, scoreOf, verdictOf, verdicts, type SignalId } from "@/lib/content/risk";
+import Link from "next/link";
+import type { Scene } from "@/components/war/useDirector";
+import { blockAt, challengeAt, riskSignals, verdictOf, verdicts } from "@/lib/content/risk";
 import { Bit } from "./Bit";
 
 const tone = { allow: "text-zero", challenge: "text-fg", block: "text-one" } as const;
 const fill = { allow: "bg-zero", challenge: "bg-fg", block: "bg-one" } as const;
 
-/** Five risk signals as switches. The score, the answer and the background follow them. */
-export function SignInConsole() {
-  const [on, setOn] = useState<ReadonlySet<SignalId>>(() => new Set<SignalId>(["newDevice"]));
-  const score = scoreOf(on);
+/** Shows how the library judges each sign-in. It plays by itself, so screen readers get one summary instead. */
+export function SignInConsole({ scene: { title, on, score, done } }: { scene: Scene }) {
   const verdict = verdictOf(score);
-
-  useEffect(() => {
-    showVerdict(verdict);
-  }, [verdict]);
-  useEffect(() => () => showVerdict("challenge"), []);
-
-  function toggle(id: SignalId) {
-    setOn((previous) => {
-      const next = new Set(previous);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-  }
-
   return (
-    <div className="border border-line bg-panel">
-      <p className="px-5 pt-4 font-medium sm:px-6">The password is right. What else is true?</p>
-      <ul className="mt-3">
-        {riskSignals.map((signal) => (
-          <li key={signal.id} className="border-t border-line">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={on.has(signal.id)}
-              onClick={() => toggle(signal.id)}
-              className="flex min-h-11 w-full items-center gap-4 px-5 text-start transition-colors hover:bg-raised focus-visible:outline-offset-[-2px] sm:px-6"
-            >
-              <Bit on={on.has(signal.id)} className="text-[1.75rem]" />
-              <span className={on.has(signal.id) ? "text-fg" : "text-muted"}>{signal.label}</span>
-              <span className="ms-auto font-mono text-sm tabular-nums text-subtle">+{signal.points}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className="border-t border-line px-5 pb-5 pt-5 sm:px-6">
-        <div className="relative h-3 bg-raised" aria-hidden>
-          <div className={`h-full origin-left transition-transform duration-300 ease-arrive ${fill[verdict]}`} style={{ transform: `scaleX(${score / 100})` }} />
-          <span className="absolute -bottom-1 -top-1 w-0.5 bg-fg" style={{ left: `${challengeAt}%` }} />
-          <span className="absolute -bottom-1 -top-1 w-0.5 bg-fg" style={{ left: `${blockAt}%` }} />
-        </div>
-        <div className="relative mt-2 h-5 text-[13px] text-subtle" aria-hidden>
-          <span>0 lets in</span>
-          <span className="absolute" style={{ insetInlineStart: `${challengeAt}%` }}>{challengeAt} asks</span>
-          <span className="absolute" style={{ insetInlineStart: `${blockAt}%` }}>{blockAt} blocks</span>
-        </div>
-        <div role="status" className="mt-4 flex items-end justify-between gap-4">
-          <div>
-            <p className={`pixel text-[2rem] sm:text-[2.5rem] ${tone[verdict]}`}>{verdicts[verdict].title}</p>
-            <p className="mt-2 text-[15px] text-muted">{verdicts[verdict].body}</p>
+    <div>
+      <p className="sr-only">
+        Every sign-in here has the right password. A known device is let in. A new device adds 40 points and is asked for a code. A sign-in from an impossible distance passes 80 points and is blocked.
+      </p>
+      <div aria-hidden>
+        <p className="text-[15px] text-subtle">Right password, used by</p>
+        <p key={title} className="scene-in mt-0.5 text-lg font-semibold">{title}</p>
+        <ul className="mt-4">
+          {riskSignals.map((signal) => {
+            const lit = on.has(signal.id);
+            return (
+              <li key={signal.id} className="flex min-h-10 items-center gap-3 font-semibold">
+                <Bit on={lit} className="text-xl" />
+                <span className={`transition-colors duration-300 ${lit ? "text-fg" : "text-subtle"}`}>{signal.label}</span>
+                <span className={`ms-auto font-mono text-[13px] tabular-nums transition-colors duration-300 ${lit ? "text-one" : "font-normal text-subtle"}`}>+{signal.points}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-4 border-t border-line pt-5">
+          <div className="flex items-baseline justify-between gap-4">
+            <p key={done ? verdict : "checking"} className={`scene-in heading text-[1.75rem] ${done ? tone[verdict] : "text-subtle"}`}>{done ? verdicts[verdict].title : "Checking"}</p>
+            <p className="heading text-[1.75rem] tabular-nums">{score}</p>
           </div>
-          <p className="pixel text-[2rem] tabular-nums sm:text-[2.5rem]">
-            <span className="sr-only">Risk score </span>{score}
-          </p>
+          <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-raised">
+            <div className={`h-full origin-left transition-[transform,background-color] duration-500 ease-arrive ${fill[verdict]}`} style={{ transform: `scaleX(${score / 100})` }} />
+          </div>
+          <div className="relative mt-1.5 h-5 text-[13px] text-subtle">
+            <span className="absolute" style={{ insetInlineStart: `${challengeAt}%` }}>{challengeAt} asks</span>
+            <span className="absolute" style={{ insetInlineStart: `${blockAt}%` }}>{blockAt} blocks</span>
+          </div>
         </div>
       </div>
+      <Link href="/docs/concepts/risk-and-trust" className="mt-2 inline-flex min-h-9 items-center text-[15px] text-muted transition-colors hover:text-fg">How scoring works →</Link>
     </div>
   );
 }

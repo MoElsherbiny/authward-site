@@ -14,6 +14,8 @@ export const riskSignals = [
 
 export type SignalId = (typeof riskSignals)[number]["id"];
 
+type Case = { title: string; signals: readonly SignalId[] };
+
 export const challengeAt = 30;
 export const blockAt = 80;
 
@@ -31,3 +33,11 @@ export const verdicts: Record<Verdict, { title: string; body: string }> = {
   challenge: { title: "Ask for a code", body: "A one-time code decides it." },
   block: { title: "Blocked", body: "Stopped and written to the audit log." },
 };
+
+/** The sign-ins that the hero plays. Every one of them has the right password. */
+export const cases: readonly [Case, ...Case[]] = [
+  { title: "The owner, on a new phone", signals: ["newDevice"] },
+  { title: "A thief, minutes later, far away", signals: ["newDevice", "newCountry", "impossibleTravel"] },
+  { title: "The owner, on the usual laptop", signals: [] },
+  { title: "A bot with a leaked password list", signals: ["newDevice", "newCountry", "failures", "ipReputation"] },
+];

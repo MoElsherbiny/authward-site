@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { PauseButton } from "@/components/battle/PauseButton";
 import { site } from "@/lib/site";
+import { Logo } from "./Logo";
 
 const columns = [
   { title: "Docs", links: [["Introduction", "/docs"], ["Installation", "/docs/installation"], ["Basic usage", "/docs/basic-usage"], ["Adapters", "/docs/adapters"]] },
@@ -9,28 +11,28 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="relative z-10 overflow-clip border-t border-line bg-ink">
+    <footer className="relative z-10 border-t border-line bg-ink">
       <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-12">
-        <p className="col-span-2 max-w-xs text-pretty leading-7 text-muted md:col-span-5">{site.tagline}</p>
+        <div className="col-span-2 md:col-span-5">
+          <Logo />
+          <p className="mt-2 max-w-xs text-pretty text-[15px] leading-7 text-muted">{site.tagline}</p>
+        </div>
         {columns.map((col, i) => (
           <div key={col.title} className={i === 2 ? "md:col-span-3" : "md:col-span-2"}>
             <p className="text-sm font-semibold">{col.title}</p>
             <ul className="mt-3">
               {col.links.map(([label, href]) => (
-                <li key={href}><Link href={href} className="inline-flex min-h-9 items-center text-[15px] text-muted transition-colors hover:text-zero">{label}</Link></li>
+                <li key={href}><Link href={href} className="inline-flex min-h-9 items-center text-[15px] text-muted transition-colors hover:text-fg">{label}</Link></li>
               ))}
             </ul>
           </div>
         ))}
       </div>
-      {/* The name at full width, cut by the end of the page. */}
-      <p aria-hidden className="pixel mb-[-0.2em] whitespace-nowrap text-center text-[19.5vw] leading-[0.9]! tracking-[-0.05em]! text-raised">
-        {site.name}
-      </p>
-      <div className="relative border-t border-line bg-ink">
-        <p className="shell py-5 text-sm text-subtle">
-          {site.name} is open-source authentication for TypeScript. Built by {site.author} in Cairo.
-        </p>
+      <div className="border-t border-line">
+        <div className="shell flex items-center justify-between gap-4 py-3">
+          <p className="text-sm text-subtle">{site.name} is open-source authentication for TypeScript. Built by {site.author} in Cairo.</p>
+          <PauseButton />
+        </div>
       </div>
     </footer>
   );

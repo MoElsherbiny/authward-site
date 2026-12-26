@@ -114,7 +114,7 @@ export function SignInFlow() {
     <div className="space-y-10">
       <ScenarioPicker active={scenarioId} disabled={step !== "sign-in"} onPick={setScenarioId} />
       <div className="grid lg:grid-cols-[1.2fr_1fr] lg:items-stretch">
-        <div className="relative border border-line bg-panel p-5 max-lg:border-b-0 sm:p-8 lg:min-h-[36rem] lg:border-e-0">
+        <div className="relative rounded-t-xl border border-line bg-panel p-5 max-lg:border-b-0 lg:rounded-e-none lg:rounded-s-xl sm:p-8 lg:min-h-[36rem] lg:border-e-0">
           <FlowProgress step={step} />
           <AnimatePresence mode="wait">
             <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }} className="mt-12">

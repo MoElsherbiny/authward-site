@@ -10,6 +10,7 @@
  * Site additions to the original script:
  * - mount({host}) draws a band inside an element instead of the page margins.
  * - setColors([zero, one], dust) recolours every field, for the light theme.
+ * - mount({host,sides:1}) draws a single fight across the whole element.
  * - setBias([zero, one]) fades one side, 0 to 1, so the page can say which side won.
  */
 (() => {
@@ -282,9 +283,9 @@
     };
   }
   // Mirror coordinates on the right, keeping the glyphs upright.
-  function mount({content=1280,top=60,strength=.85,speed=1,parent=document.body,host=null}={}){
+  function mount({content=1280,top=60,strength=.85,speed=1,parent=document.body,host=null,sides=2}={}){
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const panes=[0,1].map(i=>{
+    const panes=(sides===1?[0]:[0,1]).map(i=>{
       const el=document.createElement('canvas');
       el.setAttribute('aria-hidden','true');
       el.style.cssText='position:'+(host?'absolute':'fixed')+';display:block;pointer-events:none;user-select:none;z-index:0;'+
@@ -311,7 +312,7 @@
     }
     function layout(){
       const width=host?host.clientWidth:document.documentElement.clientWidth;
-      const w=Math.max(0,Math.floor((width-content)/2));
+      const w=Math.max(0,Math.floor((width-content)/panes.length));
       const h=host?host.clientHeight:window.innerHeight-top;
       const dpr=Math.min(2,window.devicePixelRatio||1);
       draw=[];

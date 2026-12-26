@@ -1,41 +1,71 @@
-import Link from "next/link";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { BattleBand } from "@/components/battle/BattleBand";
+import { usePaused } from "@/components/battle/useBattle";
 import { Button } from "@/components/ui/Button";
-import { site } from "@/lib/site";
-import { InstallCommand } from "./InstallCommand";
+import { useDirector, type Mood } from "@/components/war/useDirector";
+import { WarField } from "@/components/war/WarField";
+import type { War } from "@/lib/war";
+import { BrandStrip } from "./BrandStrip";
 import { SignInConsole } from "./SignInConsole";
 
+/** The light behind the battle takes the colour of the side that is winning. */
+const glow: Record<Mood, string> = {
+  calm: "var(--zero)",
+  even: "color-mix(in oklab, var(--zero), var(--one))",
+  attack: "var(--one)",
+  won: "var(--zero)",
+};
+
+/** True while the element is on screen and the visitor allows motion. */
+function useOnStage(ref: React.RefObject<HTMLElement | null>): boolean {
+  const paused = usePaused();
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => setSeen(Boolean(entry?.isIntersecting)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return seen && !paused;
+}
+
+/** The headline, the battle beside it with a war behind, and the panel that says how each sign-in ends. */
 export function Hero() {
+  const stage = useRef<HTMLDivElement>(null);
+  const center = useRef<HTMLDivElement>(null);
+  const [war, setWar] = useState<War | null>(null);
+  const running = useOnStage(stage);
+  const scene = useDirector(war, running);
+
   return (
-    <section>
-      {/* Narrow screens have no margins for the battle, so it opens the page instead. */}
-      <BattleBand className="h-52 min-[1208px]:hidden" />
-      <div className="clear-shell pb-20 pt-6 min-[1208px]:pb-24 min-[1208px]:pt-10">
-        <h1 className="pixel max-w-[19ch] text-display">Auth that checks who is signing in, not only their password.</h1>
-        <div className="mt-10 grid gap-12 lg:mt-9 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5">
-            <p className="max-w-[44ch] text-pretty text-lead leading-[1.5] text-muted">
-              {site.tagline} Risk-based two-step login, trusted devices and sessions in the database you already use.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="/docs/installation">Get started</Button>
-              <Button href="/demo" variant="ghost">Try the demo</Button>
-            </div>
-            <div className="mt-8 max-w-sm"><InstallCommand /></div>
-            <p className="mt-6 text-[15px] text-muted">
-              Free and open source.{" "}
-              <a href={site.github} target="_blank" rel="noreferrer" className="text-fg underline decoration-zero decoration-2 underline-offset-4 hover:text-zero">See the code</a>
-            </p>
-          </div>
-          <div className="lg:col-span-7">
-            <SignInConsole />
-            <p className="mt-3 text-[15px] text-subtle">
-              These are the library&apos;s default points.{" "}
-              <Link href="/docs/concepts/risk-and-trust" className="text-fg underline decoration-zero decoration-2 underline-offset-4 hover:text-zero">How scoring works</Link>
-            </p>
+    <section className="relative flex flex-col overflow-x-clip lg:min-h-[calc(100svh-4rem)]">
+      <WarField stage={stage} center={center} running={running} onReady={setWar} />
+      <div ref={stage} className="shell relative grid flex-1 items-center gap-y-10 py-12 lg:grid-cols-12 lg:gap-x-6 lg:py-8">
+        <div data-war="0.1" className="lg:col-span-5">
+          <h1 className="heading text-display">Auth that checks who is signing in</h1>
+          <p className="mt-6 max-w-[42ch] text-pretty text-lead leading-[1.6] text-muted">
+            A right password is not the right person. Authward scores every sign-in, asks for a code when one looks unusual, and keeps users in your own database.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button href="/docs/installation">Get started</Button>
+            <Button href="/demo" variant="ghost">Try the demo</Button>
           </div>
         </div>
+        <div ref={center} data-war="0.5" aria-hidden className="relative h-64 sm:h-80 lg:col-span-4 lg:h-[min(36rem,62svh)]">
+          <div
+            className="absolute -inset-x-1/4 inset-y-0 opacity-20 transition-[background-color] duration-1000 [mask-image:radial-gradient(closest-side,black,transparent)] dark:opacity-25"
+            style={{ backgroundColor: glow[scene.mood] }}
+          />
+          <BattleBand className="h-full" strength={1.6} sides={1} />
+        </div>
+        <div data-war="0.1" className="lg:col-span-3">
+          <SignInConsole scene={scene} />
+        </div>
       </div>
+      <BrandStrip />
     </section>
   );
 }

@@ -9,7 +9,7 @@ const checks = ["Device fingerprint", "Location from request headers", "Travel s
 export function CheckingStep({ scenario }: { scenario: Scenario }) {
   return (
     <div className="mx-auto max-w-sm" role="status">
-      <h2 className="pixel text-3xl sm:text-4xl">Checking this sign-in</h2>
+      <h2 className="heading text-3xl sm:text-4xl">Checking this sign-in</h2>
       <p className="mt-3 text-muted">{scenario.device.ua} in {placeOf(scenario.device.ip)}</p>
       <ul className="mt-6 space-y-3">
         {checks.map((check, i) => (

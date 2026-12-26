@@ -39,6 +39,8 @@ Open <http://localhost:3000>. The page reloads when you save a file.
 | `lib/playground/authward.js`              | A bundled copy of the library that the demo runs in the browser               |
 | `app/`                                    | Routes: landing page, `docs/`, and `demo/`                                    |
 | `public/authward-battle.js`               | The moving background: zeros and ones, mounted by `components/battle/`        |
+| `lib/war/`                                 | The war behind the home page hero, directed by `components/war/useDirector.ts` |
+| `public/brands.svg`                       | Logos of the moving cards, listed in `lib/content/brands.ts`                  |
 | `components/`                             | The parts of each page                                                        |
 | `scripts/`                                | Build checks and sync scripts that copy reference data, UI gallery and playground |
 

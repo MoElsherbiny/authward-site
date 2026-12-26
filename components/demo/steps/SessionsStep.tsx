@@ -32,13 +32,13 @@ export function SessionsStep({ engine, device, trusted, onSignOut }: Props) {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="pixel text-3xl sm:text-4xl">Welcome back, {demoUser.name}</h2>
+          <h2 className="heading text-3xl sm:text-4xl">Welcome back, {demoUser.name}</h2>
           <p className="mt-2 text-muted">Signed in as {demoUser.email}</p>
         </div>
         <button type="button" onClick={onSignOut} className={buttonClass("ghost", "sm")}>Sign out</button>
       </div>
       <p className="mt-8 text-sm font-semibold">Active sessions, from listSessions</p>
-      <ul className="mt-3 divide-y divide-line border border-line bg-ink">
+      <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-ink">
         {sessions === null ? <li className="px-4 py-3 text-sm text-subtle">Loading sessions…</li> : null}
         {sessions?.map((s) => (
           <li key={s.id} className="flex items-center justify-between px-4 py-3 text-sm">

@@ -6,12 +6,12 @@ export const flowSteps = [
   { title: "Session", body: "A signed cookie points to a session row in your database. The device can be trusted.", readout: "30 days", note: "How long this device can skip the code." },
 ];
 
-export const configLabels = [
-  { title: "Declarative config", body: "One createAuth call holds every setting." },
-  { title: "Your own database", body: "Adapters for Postgres, D1, Supabase and more." },
-  { title: "Typed client", body: "Types follow your plugins, with no codegen." },
-  { title: "Edge ready", body: "Only Web APIs, so it runs on any runtime." },
-];
+/** The links beside each product frame on the home page. */
+export const showcaseLinks = {
+  checks: [["Risk checks", "/docs/plugins/risk-checks"], ["Two-factor", "/docs/plugins/two-factor"], ["Trusted devices", "/docs/plugins/trusted-devices"], ["Passkeys", "/docs/plugins/passkey"]],
+  setup: [["Installation", "/docs/installation"], ["Basic usage", "/docs/basic-usage"], ["Next.js", "/docs/integrations/nextjs"], ["Cloudflare Workers", "/docs/integrations/cloudflare-workers"]],
+  sessions: [["Sessions", "/docs/concepts/sessions"], ["Audit log", "/docs/plugins/audit-log"], ["Admin", "/docs/plugins/admin"], ["Dashboard", "/docs/plugins/dashboard"]],
+} as const;
 
 /** What Authward plugs into, by kind. */
 export const backends = [

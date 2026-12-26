@@ -13,9 +13,9 @@ type Props = {
 export function DocHeader({ section, title, description, markdown, copyLabel = "Copy page as Markdown", lead = false }: Props) {
   return (
     <header className="mb-10">
-      {section ? <p className="text-zero">{section}</p> : null}
-      <h1 className={`pixel mt-3 [overflow-wrap:anywhere] ${lead ? "text-display" : "text-title"}`}>{title}</h1>
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-b-2 border-fg pb-6">
+      {section ? <p className="text-[15px] text-muted">{section}</p> : null}
+      <h1 className={`heading mt-2 [overflow-wrap:anywhere] ${lead ? "text-title" : "text-[clamp(2rem,1.6rem+1.2vw,2.75rem)]"}`}>{title}</h1>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-b border-line pb-6">
         <p className="max-w-[52ch] text-pretty text-lead leading-normal text-muted">{description}</p>
         <div className="-mb-2 inline-flex items-center text-sm text-muted">
           {copyLabel}
