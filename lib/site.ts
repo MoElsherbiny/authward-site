@@ -1,5 +1,5 @@
 /** The version of the `@authward/*` packages on npm. Change it with every release. */
-const version = "1.0.0";
+const version = "1.0.1";
 const github = "https://github.com/MoElsherbiny/Authward";
 
 export const site = {
